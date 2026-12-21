@@ -1,0 +1,70 @@
+name: Auto Update A-Share Gap Radar (30m Intraday & Post-Close)
+
+on:
+  schedule:
+    # 北京时间 09:30 (UTC 01:30)
+    - cron: '30 1 * * 1-5'
+    # 北京时间 10:00, 10:30, 11:00, 11:30 (UTC 02:00-03:30)
+    - cron: '0,30 2,3 * * 1-5'
+    # 北京时间 13:00, 13:30, 14:00, 14:30 (UTC 05:00-06:30)
+    - cron: '0,30 5,6 * * 1-5'
+    # 北京时间 15:10 收盘快照 (UTC 07:10)
+    - cron: '10 7 * * 1-5'
+    # 北京时间 17:45 盘后复权校准与滚动种子更新 (UTC 09:45)
+    - cron: '45 9 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gap-radar-auto-update
+  cancel-in-progress: false
+
+jobs:
+  update-market-data:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Restore DuckDB cache
+        uses: actions/cache@v4
+        with:
+          path: data/market.duckdb
+          key: gap-radar-duckdb-${{ github.run_id }}
+          restore-keys: |
+            gap-radar-duckdb-
+
+      - name: Install Tonghuashun Financial-API marketdb toolkit
+        run: |
+          pip install --upgrade pip duckdb pandas pyarrow
+          git clone --depth 1 https://github.com/Hithink-Tech-Org/Financial-API.git /tmp/Financial-API
+          pip install /tmp/Financial-API/python
+
+      - name: Sync market data & update Top-20 Immediate-Breakout picks
+        env:
+          HITHINK_FINANCE_API_KEY: ${{ secrets.HITHINK_FINANCE_API_KEY }}
+        run: |
+          if [ "${{ github.event.schedule }}" = "45 9 * * 1-5" ]; then
+            python3 update_daily.py --db data/market.duckdb --out-json data/daily_payload.json --html index.html --refresh-snapshot --export-seed
+          else
+            python3 update_daily.py --db data/market.duckdb --out-json data/daily_payload.json --html index.html --refresh-snapshot
+          fi
+
+      - name: Commit & push updated mobile/desktop webpage snapshot
+        run: |
+          git config user.name "gap-radar-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add index.html data/daily_payload.json data/fundamentals_cache.json data/sector_hist_cache.json data/sector_map_cache.json data/seed/
+          if ! git diff --cached --quiet; then
+            git pull --rebase origin main || true
+            git commit -m "chore(data): auto-update gap radar & top-20 picks ($(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M'))"
+            git push origin HEAD:main
+          fi

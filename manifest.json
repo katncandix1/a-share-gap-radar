@@ -1,0 +1,18 @@
+{
+  "name": "缺口雷达 · A股未补上涨缺口与起爆精选Top20",
+  "short_name": "缺口雷达",
+  "description": "盘中每30分钟及收盘自动扫描A股未回补上涨缺口（无ST），结合技术起爆、同花顺题材资金催化与业绩共振每日推荐Top20自选。",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f6f9",
+  "theme_color": "#ffffff",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%232563eb'/%3E%3Cg stroke='%23ffffff' stroke-width='16' stroke-linecap='round'%3E%3Cpath d='M44 136V98'/%3E%3Cpath d='M78 136V66'/%3E%3Cpath d='M114 136V106'/%3E%3Cpath d='M148 136V48'/%3E%3C/g%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

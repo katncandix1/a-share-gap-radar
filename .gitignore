@@ -1,0 +1,8 @@
+*.env
+.env*
+credentials.env
+data/*.duckdb
+data/*.duckdb.wal
+data/.cache/
+__pycache__/
+*.pyc
