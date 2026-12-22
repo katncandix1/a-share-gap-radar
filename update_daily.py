@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """
 A股未补上涨缺口雷达 · 盘中每30分钟 & 收盘自动更新脚本（同花顺官方 Financial-API 实盘驱动）
-核心选股目标：从全市场近20日未回补上涨缺口股（永久剔除全部 *ST/ST/退市股）中，
-每日 & 盘中每30分钟动态甄选「买入后最有可能立即上涨」的 Top 20 精选股票同步入「我的自选」：
-  1. 技术起爆走势 (42分)：放量光头/实心阳线进攻、创阶段新高或平台突破、新跳空缺口/缺口回踩N字起爆、均线多头向上、较同花顺行业超额RSI领涨
-  2. 强催化与主力资金 (33分)：同花顺实时个股异动原因解读、风口题材共振、近3日龙虎榜机构/游资净买入、同花顺人气飙升榜与热股榜Top100、领涨行业风口
-  3. 基本面业绩共振 (25分)：最新季报归母净利同比/营收同比高增、扣非ROE/毛利率优良、PE/PB估值具备弹性空间
-  4. 实战排雷一票否决：自动剔除当日炸板回落、长上影诱多、龙虎榜主力/机构大额净卖出、一字无量死板（买不进）、3连板以上高位接盘妖股、严重异动监管及业绩双杀暴雷股
+核心栏目与数据输出：
+  1. 缺口看板：全市场近20个交易日「标准A（未完全封闭）」跳空上涨缺口股（永久剔除全部 *ST/ST/退市股）
+  2. 精选 (5只)：按当天收盘价（或盘中现价）可实际买入（严格剔除封死涨停股）、尾盘抢筹光头阳/N字反包突破+催化+业绩共振、第二天最有望大涨的 Top 5 金股（每日及每30min同步更新）
+  3. 每日自选 (20只)：当日技术起爆+同花顺实时题材资金催化+业绩共振的 Top 20 关注股（每日及每30min同步更新）
+  4. 历史自选归档：自动持久化保存并滚动展示「昨日自选」「前日自选」「3日自选」「4日自选」「5日自选」（各20只），并跟踪入选后累计表现
 """
 
 from __future__ import annotations
@@ -101,6 +100,14 @@ def is_st_or_delisting(name: str | None) -> bool:
         return True
     norm = unicodedata.normalize("NFKC", name).upper().strip()
     return ("ST" in norm) or ("退" in norm)
+
+
+def limit_up_threshold_pct(thscode: str) -> float:
+    if thscode.startswith(("30", "68")):
+        return 19.3
+    if thscode.startswith(("8", "4", "9")):
+        return 28.5
+    return 9.55
 
 
 def load_api_key() -> str:
@@ -377,11 +384,6 @@ def fetch_sector_closes(
 
 
 def fetch_live_catalysts_and_capital(dates: list[str], api_key: str) -> dict[str, Any]:
-    """
-    Fetch real-time Tonghuashun short-term catalysts, limit-up themes, limit-break traps,
-    Dragon-Tiger institutional & smart-money net buying (last 3 trading days), and Skyrocket / Hot-100 ranks.
-    Costs only ~11 fast REST calls per 30-min / post-close cycle!
-    """
     if not api_key:
         return {"anom": {}, "neg_anom": set(), "sky": {}, "hot": {}, "lu": {}, "lb": set(), "severe_mon": set(), "lhb": {}}
 
@@ -425,8 +427,23 @@ def fetch_live_catalysts_and_capital(dates: list[str], api_key: str) -> dict[str
         if x.get("thscode") and x.get("monitor_type") in (1, 2)
     }
 
+    lhb_map = _fetch_dragon_tiger_window(dates[-3:], api_key)
+
+    return {
+        "anom": anom_map,
+        "neg_anom": neg_anom_set,
+        "sky": sky_map,
+        "hot": hot_map,
+        "lu": lu_map,
+        "lb": lb_set,
+        "severe_mon": severe_mon_set,
+        "lhb": lhb_map,
+    }
+
+
+def _fetch_dragon_tiger_window(date_list: list[str], api_key: str) -> dict[str, dict[str, Any]]:
     lhb_map: dict[str, dict[str, Any]] = {}
-    for d_str in dates[-3:]:
+    for d_str in date_list:
         for btype in ("all", "org"):
             dt = api_get("/api/a-share/special-data/dragon-tiger-list", {"board_type": btype, "date": d_str}, api_key)
             if not dt:
@@ -453,15 +470,34 @@ def fetch_live_catalysts_and_capital(dates: list[str], api_key: str) -> dict[str
                         cur["reason"] = str(it["limit_reason"]).strip()
                     if it.get("concept_list"):
                         cur["concepts"] = [z["name"] for z in it["concept_list"] if z.get("name")][:3]
+    return lhb_map
+
+
+def fetch_historical_catalysts_for_date(target_date: str, window_dates_3d: list[str], api_key: str) -> dict[str, Any]:
+    """Point-in-time historical catalysts (Limit-up themes, Limit-break traps, Hot-list history, Dragon-Tiger 3d) as of target_date."""
+    if not api_key:
+        return {"anom": {}, "neg_anom": set(), "sky": {}, "hot": {}, "lu": {}, "lb": set(), "severe_mon": set(), "lhb": {}}
+
+    dt_sh = datetime.strptime(target_date, "%Y-%m-%d").replace(tzinfo=SH_TZ)
+    date_ms = int(dt_sh.timestamp() * 1000)
+
+    hot_raw = api_get("/api/a-share/special-data/hot-stock-list-history", {"date": target_date}, api_key) or {}
+    lu_raw = api_get("/api/a-share/special-data/limit-up-pool", {"date_ms": date_ms, "page": 1, "size": 200}, api_key) or {}
+    lb_raw = api_get("/api/a-share/special-data/limit-break-pool", {"date_ms": date_ms, "page": 1, "size": 200}, api_key) or {}
+    lhb_map = _fetch_dragon_tiger_window(window_dates_3d, api_key)
+
+    hot_map = {x["thscode"]: x for x in (hot_raw.get("item") or []) if x.get("thscode")}
+    lu_map = {x["thscode"]: x for x in (lu_raw.get("item") or []) if x.get("thscode")}
+    lb_set = {x["thscode"] for x in (lb_raw.get("item") or []) if x.get("thscode")}
 
     return {
-        "anom": anom_map,
-        "neg_anom": neg_anom_set,
-        "sky": sky_map,
+        "anom": {},
+        "neg_anom": set(),
+        "sky": {},
         "hot": hot_map,
         "lu": lu_map,
         "lb": lb_set,
-        "severe_mon": severe_mon_set,
+        "severe_mon": set(),
         "lhb": lhb_map,
     }
 
@@ -591,7 +627,7 @@ def load_or_fetch_financial_indicators(
 
     if to_fetch and api_key:
         print(
-            f"[Fundamentals Sync] Fetching Tonghuashun {primary_rep} financial indicators for {len(to_fetch)} newly-entered gap stocks...",
+            f"[Fundamentals Sync] Fetching Tonghuashun {primary_rep} financial indicators for {len(to_fetch)} newly-entered stocks...",
             flush=True,
         )
 
@@ -722,18 +758,20 @@ def score_immediate_breakout(
     catalysts: dict[str, Any],
 ) -> dict[str, Any]:
     """
-    Immediate-Breakout 3D Resonance Scoring Model ("买进最有可能立马上涨"):
-      1. techScore (0..42): Attack candle & high close_pos (15) + Gap launchpad (10) + MA upward alignment & volume expansion (11) + Sector alpha RSI (6)
-      2. catalystScore (0..33): Official Tonghuashun anomaly/theme catalyst (13) + Dragon-Tiger institutional/smart-money net buy (10) + Skyrocket/Hot-100 & Hot-Sector wind (10)
-      3. fundScore (0..25): Profit & Revenue YoY growth + ROE quality + reasonable PE/PB space
-      4. Resonance bonus (+0..6) & Anti-trap disqualification (炸板 / 龙虎榜大额净卖出 / 一字无量死板 / 3连板+鱼尾 / 严重异动 / 业绩双杀暴雷)
+    Compute BOTH:
+      1) Daily Top-20 Immediate-Breakout Score (`totalScore` = tech 42 + catalyst 33 + fund 25)
+      2) Dedicated Top-5 Close-Buy Next-Day Surge Score (`closeBuyScore` 0..100 + `eligibleTop5` + `closeBuyReason`)
+         strictly requiring unsealed buyability at close (`chg_pct < limit_up_threshold` and NOT in `limit_up_pool`),
+         high closing position (`close_pos >= 0.72` tail-session buying), N-wave reversal / fresh gap acceleration,
+         strong volume/liquidity, and theme/capital/earnings resonance!
     """
     code = stock["thscode"]
     bars = stock["bars"]
     t_bars = [b for b in bars if b[4] > 0]
     closes = [b[3] for b in t_bars]
     o_now, h_now, l_now, c_now, _vol_now, amt_now = t_bars[-1]
-    c_prev = t_bars[-2][3] if len(t_bars) >= 2 else o_now
+    prev_bar = t_bars[-2] if len(t_bars) >= 2 else t_bars[-1]
+    o_prev, h_prev, _l_prev, c_prev, _vol_prev, amt_prev = prev_bar
 
     chg_pct = ((c_now - c_prev) / c_prev) * 100.0 if c_prev > 0 else 0.0
     ret_5d = ((c_now - t_bars[-6][3]) / t_bars[-6][3]) * 100.0 if len(t_bars) >= 6 and t_bars[-6][3] > 0 else chg_pct
@@ -743,6 +781,7 @@ def score_immediate_breakout(
     prev_amts = [b[5] for b in t_bars[-16:-1] if b[5] > 0]
     avg_amt = sum(prev_amts) / len(prev_amts) if prev_amts else amt_now
     vol_ratio = amt_now / avg_amt if avg_amt > 0 else 1.0
+    amt_vs_yest = amt_now / amt_prev if amt_prev > 0 else 1.0
 
     high_20 = max(b[1] for b in t_bars[-20:])
     is_20d_breakout = c_now >= high_20 * 0.985
@@ -763,16 +802,20 @@ def score_immediate_breakout(
         rs_rsi = 50.0
     delta_rsi = s_rsi - sec_rsi
 
-    g0 = gaps[0]
-    dist_gap = ((c_now - g0["remain_top"]) / g0["remain_top"]) * 100.0 if g0["remain_top"] > 0 else 0.0
+    if gaps:
+        g0 = gaps[0]
+        dist_gap = ((c_now - g0["remain_top"]) / g0["remain_top"]) * 100.0 if g0["remain_top"] > 0 else 0.0
+        best_gap_pct = max(g["pct"] for g in gaps)
+    else:
+        g0 = {"lag": 99, "pct": 0.0, "mmdd": "--", "remain_top": c_now, "bottom": c_now, "touched": True, "retain": 0.0}
+        dist_gap = 0.0
+        best_gap_pct = 0.0
 
     # --- 1. Technical Breakout Posture (0..42) ---
-    # 1a) Intraday buyer dominance & breakout candle (0..15)
     pos_pts = close_pos * 5.6
     if upper_wick_pct >= 3.2 and close_pos < 0.50:
-        pos_pts -= 4.5  # Long upper shadow trap
+        pos_pts -= 4.5
 
-    # Reward actionable strong breakout candles (+3%..+9.5% unsealed trend breakout & clean first-board) equally!
     if 3.2 <= chg_pct <= 9.6:
         chg_pts = 6.2
     elif 9.6 < chg_pct <= 20.5:
@@ -787,19 +830,20 @@ def score_immediate_breakout(
     brk_pts = 3.2 if is_20d_breakout else (2.0 if near_20d_high else 0.5)
     attack_pts = max(0.0, min(15.0, pos_pts + chg_pts + brk_pts))
 
-    # 1b) Gap launchpad & N-wave ignition (0..10)
-    if g0["lag"] == 0:
-        g_fresh = 5.5
-    elif g0["lag"] <= 3:
-        g_fresh = 4.8
-    elif g0["lag"] <= 10 and chg_pct >= 2.2:
-        g_fresh = 4.5  # Classic gap-hold + Wave-2 re-ignition!
+    if not gaps:
+        gap_pts = 0.0
     else:
-        g_fresh = 2.0
-    g_width = min(4.5, max(g["pct"] for g in gaps) * 1.15 + (1.3 if len(gaps) >= 2 else 0.0))
-    gap_pts = min(10.0, g_fresh + g_width)
+        if g0["lag"] == 0:
+            g_fresh = 5.5
+        elif g0["lag"] <= 3:
+            g_fresh = 4.8
+        elif g0["lag"] <= 10 and chg_pct >= 2.2:
+            g_fresh = 4.5
+        else:
+            g_fresh = 2.0
+        g_width = min(4.5, best_gap_pct * 1.15 + (1.3 if len(gaps) >= 2 else 0.0))
+        gap_pts = min(10.0, g_fresh + g_width)
 
-    # 1c) Upward MA alignment & healthy volume expansion (0..11)
     tr_pts = 0.0
     if c_now >= ma5 >= ma10 >= ma20:
         tr_pts = 5.8
@@ -820,7 +864,6 @@ def score_immediate_breakout(
         vr_pts = 0.6
     trend_vol_pts = min(11.0, tr_pts + vr_pts)
 
-    # 1d) Sector alpha RSI leadership (0..6)
     alpha_pts = min(
         6.0,
         max(0.0, delta_rsi * 0.32)
@@ -854,7 +897,7 @@ def score_immediate_breakout(
     cont_cnt = int((lu_it or {}).get("continue_day_cnt") or 0)
     if lu_it:
         if cont_cnt <= 1:
-            cat_pts = max(cat_pts, 12.2)  # 首板启动最具性价比
+            cat_pts = max(cat_pts, 12.2)
         elif cont_cnt == 2:
             cat_pts = max(cat_pts, 10.8)
         else:
@@ -865,7 +908,6 @@ def score_immediate_breakout(
                 if kw and kw not in cat_keywords:
                     cat_keywords.append(kw)
 
-    # Dragon-Tiger institutional & smart-money net buy
     lhb_pts = 0.0
     if lhb_it:
         org_w = lhb_it["org_net_wan"]
@@ -888,7 +930,6 @@ def score_immediate_breakout(
             cat_keywords.extend(lhb_it["concepts"][:2])
     lhb_pts = min(10.0, lhb_pts)
 
-    # Tonghuashun Skyrocket / Hot-100 trader attention ignition
     heat_pts = 0.0
     if sky_it:
         heat_pts += 5.2 if int(sky_it.get("rank") or 99) <= 30 else 3.6
@@ -896,7 +937,6 @@ def score_immediate_breakout(
         heat_pts += 4.5 if int(hot_it.get("rank") or 99) <= 30 else 3.0
     heat_pts = min(6.5, heat_pts)
 
-    # Mainstream sector wind resonance
     sec_wind_pts = 0.0
     if sec_chg_1d >= 1.5:
         sec_wind_pts += 2.8
@@ -961,7 +1001,7 @@ def score_immediate_breakout(
 
     fund_score = round(max(0.0, min(25.0, f_pts)), 1)
 
-    # --- 4. Risk Traps & Multi-Factor Resonance Bonus ---
+    # --- 4. Risk Traps & Multi-Factor Resonance ---
     risk_flags: list[str] = []
     if in_lb:
         risk_flags.append("今日涨停曾炸板回落")
@@ -1004,7 +1044,6 @@ def score_immediate_breakout(
         and (core_roe is None or core_roe > 0)
     )
 
-    # Resonance bonus: Technical attack + Direct Catalyst + Positive Earnings Growth!
     synergy_pts = 0.0
     if has_direct_catalyst and has_positive_earnings and chg_pct >= 2.0:
         synergy_pts = 5.5
@@ -1014,9 +1053,9 @@ def score_immediate_breakout(
     trap_penalty = 16.0 if (risk_flags or earnings_collapsing) else 0.0
     total_score = round(max(10.0, min(99.5, tech_score + catalyst_score + fund_score + synergy_pts - trap_penalty)), 1)
 
-    # Strict Top-20 Immediate-Rise Eligibility
     eligible_top20 = (
-        (len(risk_flags) == 0)
+        bool(gaps)
+        and (len(risk_flags) == 0)
         and (not earnings_collapsing)
         and (chg_pct >= 1.8 and c_now >= o_now)
         and (close_pos >= 0.50)
@@ -1028,9 +1067,76 @@ def score_immediate_breakout(
         and (has_direct_catalyst or (has_strong_earnings and chg_pct >= 2.5 and vol_ratio >= 1.15))
     )
 
-    # Actionable setup classification & human-readable catalyst summary
-    is_limit_sealed = (lu_it is not None) and (code not in catalysts["lb"])
-    if has_direct_catalyst and has_positive_earnings and not is_limit_sealed:
+    # --- 5. Dedicated "精选 5 只：按当天收盘价买入，第二天能大涨" Model (`closeBuyScore`) ---
+    lim_thresh = limit_up_threshold_pct(code)
+    is_limit_sealed = ((lu_it is not None) and not in_lb) or (chg_pct >= lim_thresh)
+    is_yang_fanbao = (
+        (c_prev < o_prev or (len(t_bars) >= 3 and c_prev < t_bars[-3][3]))
+        and (c_now > h_prev)
+        and (close_pos >= 0.78)
+        and (amt_vs_yest >= 1.12)
+    )
+
+    # Top-5 Close-Buy score (0..100) specifically calibrated for buyable-at-close next-day surge:
+    cb_tail_pts = max(0.0, min(13.0, ((close_pos - 0.55) / 0.45) * 13.0))
+    if code.startswith(("30", "68")):
+        cb_chg_pts = 9.0 if (3.5 <= chg_pct <= 15.0) else (6.5 if (2.2 <= chg_pct < 3.5 or 15.0 < chg_pct < lim_thresh) else 0.0)
+    else:
+        cb_chg_pts = 9.0 if (2.8 <= chg_pct <= 8.8) else (6.5 if (2.0 <= chg_pct < 2.8 or 8.8 < chg_pct < lim_thresh) else 0.0)
+
+    cb_struct_pts = 0.0
+    if is_yang_fanbao:
+        cb_struct_pts += 8.5  # Empirically #1 next-day surge pattern in 110-day DuckDB backtest!
+    if 1 <= g0["lag"] <= 4:
+        cb_struct_pts += 4.5  # Fresh gap 1-4d relay acceleration
+    elif g0["lag"] == 0 and c_now >= o_now * 1.012:
+        cb_struct_pts += 4.0  # Today gap & climb
+    if len(gaps) >= 2:
+        cb_struct_pts += 2.5
+    if is_20d_breakout:
+        cb_struct_pts += 3.5
+    cb_struct_pts = min(16.0, cb_struct_pts)
+
+    cb_vol_pts = 0.0
+    if 1.25 <= vol_ratio <= 4.2:
+        cb_vol_pts += 9.5
+    elif 1.0 <= vol_ratio < 1.25 or 4.2 < vol_ratio <= 5.5:
+        cb_vol_pts += 6.0
+    if amt_vs_yest >= 1.15:
+        cb_vol_pts += 5.0
+    if 2.0 <= amt_now <= 75.0:
+        cb_vol_pts += 5.5
+    elif 1.2 <= amt_now < 2.0 or amt_now > 75.0:
+        cb_vol_pts += 3.5
+    cb_vol_pts = min(20.0, cb_vol_pts)
+
+    cb_cat_pts = min(24.0, catalyst_score * 0.82 + (3.0 if sec_chg_1d >= 1.2 else 0.0))
+    cb_fund_pts = min(18.0, fund_score * 0.76)
+
+    close_buy_score = round(
+        max(10.0, min(99.5, cb_tail_pts + cb_chg_pts + cb_struct_pts + cb_vol_pts + cb_cat_pts + cb_fund_pts - trap_penalty)),
+        1,
+    )
+
+    eligible_top5 = (
+        bool(gaps)
+        and (not is_limit_sealed)  # MUST be actually buyable at closing/current price!
+        and (len(risk_flags) == 0)
+        and (not earnings_collapsing)
+        and (chg_pct >= 2.2 and c_now > o_now)
+        and (close_pos >= 0.72)    # Closing near high of day = active tail-session accumulation!
+        and (c_now >= ma5 and c_now >= ma10 and c_now >= ma20)
+        and (delta_rsi > 0)
+        and (ret_5d <= 24.0 and dist_gap <= 24.0)
+        and (amt_now >= 1.4 and vol_ratio >= 1.05)
+        and ((core_roe is None) or core_roe > 0)
+        and (has_direct_catalyst or has_strong_earnings or is_yang_fanbao or sec_chg_1d >= 1.2)
+    )
+
+    # Setup classification
+    if is_yang_fanbao and not is_limit_sealed:
+        setup_label = "N字反包抢筹"
+    elif has_direct_catalyst and has_positive_earnings and not is_limit_sealed:
         setup_label = "三维共振突破"
     elif has_direct_catalyst and has_positive_earnings and is_limit_sealed:
         setup_label = "三维共振首板"
@@ -1038,17 +1144,19 @@ def score_immediate_breakout(
         setup_label = "主力抢筹首板"
     elif has_direct_catalyst and not is_limit_sealed:
         setup_label = "强催化主升买点"
-    elif has_strong_earnings:
+    elif has_strong_earnings and not is_limit_sealed:
         setup_label = "业绩共振起爆"
     elif is_limit_sealed:
         setup_label = "风口首板起爆"
     else:
         setup_label = "缺口多头趋势"
 
-    # Build crisp real-data badges & catalyst summary line
+    # Build badges
     tags: list[str] = []
     for kw in cat_keywords[:2]:
         tags.append(f"🔥{kw}")
+    if is_yang_fanbao and not is_limit_sealed:
+        tags.append("N字放量反包")
     if lhb_it and lhb_it["org_net_wan"] >= 500:
         tags.append(f"机构净买{_fmt_wan_money(lhb_it['org_net_wan'])}")
     elif lhb_it and lhb_it["net_wan"] >= 1500:
@@ -1094,16 +1202,35 @@ def score_immediate_breakout(
 
     catalyst_summary = "；".join(summary_parts) if summary_parts else ""
 
+    cb_bits = [
+        f"收盘可买(今日+{chg_pct:.2f}%未封板，日内收盘高位{close_pos * 100:.0f}%尾盘抢筹)",
+        f"成交{amt_now:.1f}亿(量比{vol_ratio:.2f}x)",
+    ]
+    if is_yang_fanbao:
+        cb_bits.append("分歧洗盘后放量阳反包突破昨高")
+    elif is_20d_breakout:
+        cb_bits.append("放量突破20日平台新高上方无套牢盘")
+    if cat_keywords:
+        cb_bits.append("催化：" + "/".join(cat_keywords[:3]))
+    elif profit_yoy is not None and profit_yoy > 15:
+        cb_bits.append(f"季报净利同比+{profit_yoy:.1f}%业绩共振")
+    close_buy_reason = " · ".join(cb_bits)
+
     return {
         "techScore": tech_score,
         "catalystScore": catalyst_score,
         "fundScore": fund_score,
         "totalScore": total_score,
+        "closeBuyScore": close_buy_score,
+        "closeBuyReason": close_buy_reason,
         "setupLabel": setup_label,
         "catalystSummary": catalyst_summary,
         "riskFlags": risk_flags,
         "volRatio": round(vol_ratio, 2),
+        "closePos": round(close_pos, 2),
         "eligibleTop20": eligible_top20,
+        "eligibleTop5": eligible_top5,
+        "isLimitSealed": is_limit_sealed,
         "tags": tags[:6],
         "fundamentals": {
             "report": fin_info.get("reportLabel") or "最新季报",
@@ -1140,7 +1267,7 @@ def select_top20_picks(stocks: list[dict[str, Any]], max_per_sector: int = 3) ->
         safe_rest = [
             s
             for s in sorted(stocks, key=lambda x: x["totalScore"], reverse=True)
-            if s["thscode"] not in picked_codes and not s.get("riskFlags")
+            if s["thscode"] not in picked_codes and not s.get("riskFlags") and s.get("inGapBoard", True)
         ]
         for s in safe_rest:
             picked.append(s)
@@ -1152,6 +1279,239 @@ def select_top20_picks(stocks: list[dict[str, Any]], max_per_sector: int = 3) ->
         s["pickRank"] = rank
         top20_codes.append(s["thscode"])
     return top20_codes
+
+
+def select_top5_close_buy_picks(stocks: list[dict[str, Any]]) -> list[str]:
+    """
+    Select the Top 5 "按当天收盘价买入，第二天能大涨" core picks across ALL unfilled-gap stocks:
+      - 100% unsealed at close (buyable!)
+      - Max 1 per Tonghuashun L2 sector on first pass (diversifying across top 5 leading themes), max 2 fallback
+    """
+    eligible = [s for s in stocks if s.get("_eligibleTop5") and s.get("inGapBoard", True)]
+    eligible.sort(key=lambda s: (s["closeBuyScore"], s["totalScore"]), reverse=True)
+
+    picked: list[dict[str, Any]] = []
+    sec_counts: dict[str, int] = {}
+    for s in eligible:
+        sc = s["sectorCode"]
+        if sec_counts.get(sc, 0) >= 1:
+            continue
+        picked.append(s)
+        sec_counts[sc] = 1
+        if len(picked) == 5:
+            break
+
+    if len(picked) < 5:
+        picked_codes = {s["thscode"] for s in picked}
+        for s in eligible:
+            if s["thscode"] in picked_codes:
+                continue
+            sc = s["sectorCode"]
+            if sec_counts.get(sc, 0) >= 2:
+                continue
+            picked.append(s)
+            sec_counts[sc] = sec_counts.get(sc, 0) + 1
+            if len(picked) == 5:
+                break
+
+    if len(picked) < 5:
+        picked_codes = {s["thscode"] for s in picked}
+        fallback = [
+            s
+            for s in sorted(stocks, key=lambda x: x["closeBuyScore"], reverse=True)
+            if s["thscode"] not in picked_codes
+            and not s.get("_isLimitSealed")
+            and not s.get("riskFlags")
+            and s.get("inGapBoard", True)
+        ]
+        for s in fallback:
+            picked.append(s)
+            if len(picked) == 5:
+                break
+
+    top5_codes: list[str] = []
+    for rank, s in enumerate(picked, start=1):
+        s["top5Rank"] = rank
+        top5_codes.append(s["thscode"])
+    return top5_codes
+
+
+def _serialize_watchlist_entries(codes: list[str], by_code: dict[str, dict[str, Any]], pick_date: str, is_top5: bool = False) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    for rank, c in enumerate(codes, start=1):
+        s = by_code.get(c)
+        if not s:
+            continue
+        t_bars = [b for b in s["bars"] if b[4] > 0]
+        pick_close = t_bars[-1][3] if t_bars else 0.0
+        items.append({
+            "rank": rank,
+            "thscode": c,
+            "name": s["name"],
+            "pickDate": pick_date,
+            "pickClose": round(pick_close, 2),
+            "score": s["closeBuyScore"] if is_top5 else s["totalScore"],
+            "setupLabel": s["setupLabel"],
+            "tags": s.get("tags", [])[:4],
+        })
+    return items
+
+
+def backfill_historical_day_top20(
+    db_path: Path,
+    target_date: str,
+    all_dates_up_to_target: list[str],
+    stock_to_sector: dict[str, str],
+    sectors_full: dict[str, dict[str, Any]],
+    full_dates: list[str],
+    valuations_cache: dict[str, dict[str, Any]],
+    fin_cache_file: Path,
+    api_key: str,
+) -> list[dict[str, Any]]:
+    """
+    Strictly point-in-time historical selection of the 20 stocks as of `target_date` (no future bars > target_date!).
+    Used once to seed T-1..T-5 if not already saved in `data/watchlist_history.json`.
+    """
+    import duckdb
+
+    print(f"[History Seed] Backfilling point-in-time 20-stock watchlist for {target_date}...", flush=True)
+    con = duckdb.connect(str(db_path), read_only=True)
+    sql = f"""
+    WITH mkt_cal AS (
+        SELECT date, ROW_NUMBER() OVER (ORDER BY date DESC) AS mkt_rn
+        FROM (SELECT DISTINCT date FROM v_daily_qfq WHERE CAST(date AS VARCHAR) <= '{target_date}')
+        ORDER BY date DESC
+        LIMIT 80
+    ),
+    bars AS (
+        SELECT
+            k.thscode, k.date, c.mkt_rn,
+            k.open, k.high, k.low, k.close, k.volume, k.turnover,
+            LAG(k.high) OVER (PARTITION BY k.thscode ORDER BY k.date ASC) AS prev_high,
+            MIN(k.low) OVER (
+                PARTITION BY k.thscode ORDER BY k.date ASC
+                ROWS BETWEEN 1 FOLLOWING AND UNBOUNDED FOLLOWING
+            ) AS future_min_low
+        FROM v_daily_qfq k
+        JOIN mkt_cal c ON c.date = k.date
+        WHERE k.volume > 0 AND k.open > 0 AND k.close > 0
+    ),
+    active_d AS (
+        SELECT b.thscode
+        FROM bars b
+        LEFT JOIN v_symbol s ON s.thscode = b.thscode
+        WHERE b.mkt_rn = 1
+          AND s.name IS NOT NULL
+          AND UPPER(s.name) NOT LIKE '%ST%'
+          AND s.name NOT LIKE '%ＳＴ%'
+          AND s.name NOT LIKE '%退%'
+    ),
+    gap_stocks AS (
+        SELECT DISTINCT b.thscode
+        FROM bars b
+        JOIN active_d a ON a.thscode = b.thscode
+        WHERE b.mkt_rn <= 20
+          AND b.low > b.prev_high + 1e-6
+          AND (b.future_min_low IS NULL OR b.future_min_low > b.prev_high + 1e-6)
+    )
+    SELECT
+        b.thscode, COALESCE(s.name, b.thscode) AS name, CAST(b.date AS VARCHAR) AS date_str,
+        ROUND(b.open, 2), ROUND(b.high, 2), ROUND(b.low, 2), ROUND(b.close, 2),
+        ROUND(b.volume / 1e4, 1), ROUND(b.turnover / 1e8, 2)
+    FROM bars b
+    JOIN gap_stocks g ON g.thscode = b.thscode
+    LEFT JOIN v_symbol s ON s.thscode = b.thscode
+    ORDER BY b.thscode, b.date ASC;
+    """
+    rows = con.execute(sql).fetchall()
+    con.close()
+
+    sub_dates = all_dates_up_to_target[-80:]
+    end_idx_in_full = full_dates.index(target_date) + 1
+    start_idx_in_full = end_idx_in_full - len(sub_dates)
+
+    by_st: dict[str, dict[str, Any]] = {}
+    for thscode, name, d_str, o, h, l, c, vw, ay in rows:
+        if is_st_or_delisting(name):
+            continue
+        ent = by_st.setdefault(thscode, {"thscode": thscode, "name": name, "by_date": {}})
+        ent["by_date"][d_str] = [float(o), float(h), float(l), float(c), float(vw), float(ay)]
+
+    prelim: list[tuple[dict[str, Any], list[dict[str, Any]]]] = []
+    for code, info in by_st.items():
+        if target_date not in info["by_date"] or len(info["by_date"]) < 5:
+            continue
+        first_real = next(info["by_date"][d] for d in sub_dates if d in info["by_date"])
+        aligned = []
+        last_b = None
+        for d_str in sub_dates:
+            if d_str in info["by_date"]:
+                last_b = info["by_date"][d_str]
+                aligned.append(last_b)
+            elif last_b is not None:
+                aligned.append([last_b[3], last_b[1], last_b[2], last_b[3], 0.0, 0.0])
+            else:
+                p0 = first_real[0]
+                aligned.append([p0, p0, p0, p0, 0.0, 0.0])
+        gaps, note = summarize_gaps_note(aligned, sub_dates)
+        if not gaps:
+            continue
+        scode = stock_to_sector.get(code, "000300.SH")
+        prelim.append(({"thscode": code, "name": info["name"], "sectorCode": scode, "note": note, "bars": aligned, "inGapBoard": True}, gaps))
+
+    codes = [s["thscode"] for s, _ in prelim]
+    missing_vals = [c for c in codes if c not in valuations_cache]
+    if missing_vals and api_key:
+        valuations_cache.update(fetch_valuations_batch(missing_vals, api_key))
+
+    ref_d = datetime.strptime(target_date, "%Y-%m-%d").date()
+    fin_map = load_or_fetch_financial_indicators(codes, ref_d, fin_cache_file, api_key) if codes else {}
+    hist_cats = fetch_historical_catalysts_for_date(target_date, sub_dates[-3:], api_key)
+
+    sec_chg_d: dict[str, float] = {}
+    for sc, sdata in sectors_full.items():
+        cl = (sdata.get("closes") or [])[start_idx_in_full:end_idx_in_full]
+        sec_chg_d[sc] = ((cl[-1] - cl[-2]) / cl[-2] * 100.0) if len(cl) >= 2 and cl[-2] > 0 else 0.0
+
+    sec_acnt_d: dict[str, int] = {}
+    for s, _ in prelim:
+        if s["thscode"] in hist_cats["lu"] or s["thscode"] in hist_cats["hot"]:
+            sec_acnt_d[s["sectorCode"]] = sec_acnt_d.get(s["sectorCode"], 0) + 1
+
+    day_stocks: list[dict[str, Any]] = []
+    for s, gaps in prelim:
+        c = s["thscode"]
+        live_nm = (valuations_cache.get(c) or {}).get("name")
+        if live_nm and is_st_or_delisting(live_nm):
+            continue
+        sc = s["sectorCode"]
+        sec_obj = sectors_full.get(sc) or {}
+        sec_cl_slice = (sec_obj.get("closes") or [])[start_idx_in_full:end_idx_in_full]
+        scored = score_immediate_breakout(
+            s,
+            gaps,
+            sec_cl_slice if len(sec_cl_slice) == len(sub_dates) else None,
+            sec_obj.get("name", sc),
+            sec_chg_d.get(sc, 0.0),
+            sec_acnt_d.get(sc, 0),
+            valuations_cache.get(c) or {},
+            fin_map.get(c) or {},
+            hist_cats,
+        )
+        s["techScore"] = scored["techScore"]
+        s["catalystScore"] = scored["catalystScore"]
+        s["fundScore"] = scored["fundScore"]
+        s["totalScore"] = scored["totalScore"]
+        s["closeBuyScore"] = scored["closeBuyScore"]
+        s["setupLabel"] = scored["setupLabel"]
+        s["riskFlags"] = scored["riskFlags"]
+        s["tags"] = scored["tags"]
+        s["_eligibleTop20"] = scored["eligibleTop20"]
+        day_stocks.append(s)
+
+    top20_c = select_top20_picks(day_stocks, max_per_sector=3)
+    by_c = {s["thscode"]: s for s in day_stocks}
+    return _serialize_watchlist_entries(top20_c, by_c, target_date, is_top5=False)
 
 
 def inject_payload_into_html(html_path: Path, payload: dict[str, Any], strip_root_style: bool = False) -> None:
@@ -1263,7 +1623,7 @@ def run_once(args: argparse.Namespace, force_refresh_snapshot: bool = False, run
     for thscode, name, date_str, o, h, l, c, vol_w, amt_y in rows:
         if is_st_or_delisting(name):
             continue
-        entry = by_stock.setdefault(thscode, {"thscode": thscode, "name": name, "by_date": {}})
+        entry = by_stock.setdefault(thscode, {"thscode": thscode, "name": name, "by_date": {}, "in_gap_board": True})
         entry["by_date"][date_str] = [float(o), float(h), float(l), float(c), float(vol_w), float(amt_y)]
 
     stock_to_sector: dict[str, str] = {}
@@ -1274,10 +1634,100 @@ def run_once(args: argparse.Namespace, force_refresh_snapshot: bool = False, run
     fallback_sector = "000300.SH"
     sector_names.setdefault(fallback_sector, "沪深300基准")
 
+    # Load or seed rolling 5-day watchlist history (`data/watchlist_history.json`)
+    hist_file = db_path.parent / "watchlist_history.json"
+    watchlist_hist: dict[str, dict[str, Any]] = {}
+    if hist_file.exists():
+        try:
+            watchlist_hist = json.loads(hist_file.read_text(encoding="utf-8"))
+        except Exception:
+            watchlist_hist = {}
+
+    # Import exact 2026-12-21 picks if present in /tmp/exact_1221_top20.json and not yet in watchlist_hist
+    exact_1221_p = Path("/tmp/exact_1221_top20.json")
+    if "2026-12-21" not in watchlist_hist and exact_1221_p.exists():
+        watchlist_hist["2026-12-21"] = {
+            "date": "2026-12-21",
+            "top20": json.loads(exact_1221_p.read_text(encoding="utf-8")),
+        }
+
+    # Ensure all 90 L2 industries have sector closes available
+    all_sec_codes = sorted(set(sector_names.keys()) | {stock_to_sector.get(c, fallback_sector) for c in by_stock})
+    sectors_payload = (
+        fetch_sector_closes(
+            [sc for sc in all_sec_codes if sc != fallback_sector],
+            sector_names,
+            dates,
+            api_key,
+            db_path.parent / "sector_hist_cache.json",
+        )
+        if api_key and all_sec_codes
+        else {}
+    )
+
+    valuations_map = fetch_valuations_batch(list(by_stock.keys()), api_key) if (api_key and by_stock) else {}
+    fin_cache_file = db_path.parent / "fundamentals_cache.json"
+
+    # Backfill any missing historical day among past 5 trading days (T-5..T-1)
+    past_5_dates = dates[-6:-1] if len(dates) >= 6 else dates[:-1]
+    hist_dirty = False
+    for hd in past_5_dates:
+        if hd not in watchlist_hist or not watchlist_hist[hd].get("top20"):
+            idx_hd = dates.index(hd) + 1
+            seeded_20 = backfill_historical_day_top20(
+                db_path,
+                hd,
+                dates[:idx_hd],
+                stock_to_sector,
+                sectors_payload,
+                dates,
+                valuations_map,
+                fin_cache_file,
+                api_key,
+            )
+            watchlist_hist[hd] = {"date": hd, "top20": seeded_20}
+            hist_dirty = True
+
+    # Ensure every stock from the past 5 days' watchlists ALSO has its full 135-day bars up to today loaded!
+    hist_needed_codes: set[str] = set()
+    for hd in past_5_dates:
+        for item in (watchlist_hist.get(hd) or {}).get("top20") or []:
+            if item.get("thscode") and item["thscode"] not in by_stock:
+                hist_needed_codes.add(item["thscode"])
+
+    if hist_needed_codes:
+        con = duckdb.connect(str(db_path), read_only=True)
+        placeholders = ",".join(f"'{c}'" for c in sorted(hist_needed_codes))
+        extra_rows = con.execute(
+            f"""
+            SELECT
+                k.thscode, COALESCE(s.name, k.thscode) AS name, CAST(k.date AS VARCHAR) AS date_str,
+                ROUND(k.open, 2), ROUND(k.high, 2), ROUND(k.low, 2), ROUND(k.close, 2),
+                ROUND(k.volume / 1e4, 1), ROUND(k.turnover / 1e8, 2)
+            FROM v_daily_qfq k
+            LEFT JOIN v_symbol s ON s.thscode = k.thscode
+            WHERE k.thscode IN ({placeholders})
+              AND CAST(k.date AS VARCHAR) >= '{dates[0]}'
+              AND k.volume > 0 AND k.open > 0 AND k.close > 0
+            ORDER BY k.thscode, k.date ASC
+            """
+        ).fetchall()
+        con.close()
+        for thscode, name, d_str, o, h, l, c, vw, ay in extra_rows:
+            if is_st_or_delisting(name):
+                continue
+            ent = by_stock.setdefault(thscode, {"thscode": thscode, "name": name, "by_date": {}, "in_gap_board": False})
+            ent["by_date"][d_str] = [float(o), float(h), float(l), float(c), float(vw), float(ay)]
+
+        extra_val_missing = [c for c in hist_needed_codes if c not in valuations_map]
+        if extra_val_missing and api_key:
+            valuations_map.update(fetch_valuations_batch(extra_val_missing, api_key))
+
     prelim_stocks: list[tuple[dict[str, Any], list[dict[str, Any]]]] = []
-    needed_sectors: set[str] = set()
     for code, info in by_stock.items():
-        if len(info["by_date"]) < 5 or dates[-1] not in info["by_date"]:
+        if len(info["by_date"]) < 5:
+            continue
+        if info["in_gap_board"] and dates[-1] not in info["by_date"]:
             continue
         first_real = next(info["by_date"][d] for d in dates if d in info["by_date"])
         bars_aligned = []
@@ -1296,61 +1746,32 @@ def run_once(args: argparse.Namespace, force_refresh_snapshot: bool = False, run
             continue
 
         gaps, note = summarize_gaps_note(bars_aligned, dates)
-        if not gaps:
+        in_gap_board = bool(info["in_gap_board"] and gaps)
+        if not in_gap_board and code not in hist_needed_codes:
+            continue
+
+        live_name = (valuations_map.get(code) or {}).get("name")
+        if live_name and is_st_or_delisting(live_name):
             continue
 
         scode = stock_to_sector.get(code, fallback_sector)
-        needed_sectors.add(scode)
         prelim_stocks.append(
             (
                 {
                     "thscode": code,
-                    "name": info["name"],
+                    "name": live_name or info["name"],
                     "sectorCode": scode,
-                    "note": note,
+                    "inGapBoard": in_gap_board,
+                    "note": note or "历史自选跟踪标的（前期缺口已回补）",
                     "bars": bars_aligned,
                 },
                 gaps,
             )
         )
 
-    sectors_payload = (
-        fetch_sector_closes(
-            sorted(needed_sectors),
-            sector_names,
-            dates,
-            api_key,
-            db_path.parent / "sector_hist_cache.json",
-        )
-        if api_key and needed_sectors
-        else {}
-    )
-
-    candidate_codes = [s["thscode"] for s, _ in prelim_stocks]
-    valuations_map = fetch_valuations_batch(candidate_codes, api_key) if (api_key and candidate_codes) else {}
-
-    clean_prelim: list[tuple[dict[str, Any], list[dict[str, Any]]]] = []
-    for s, gaps in prelim_stocks:
-        live_name = (valuations_map.get(s["thscode"]) or {}).get("name")
-        if live_name and is_st_or_delisting(live_name):
-            continue
-        if live_name:
-            s["name"] = live_name
-        clean_prelim.append((s, gaps))
-
-    clean_codes = [s["thscode"] for s, _ in clean_prelim]
+    clean_codes = [s["thscode"] for s, _ in prelim_stocks]
     ref_date = datetime.strptime(dates[-1], "%Y-%m-%d").date()
-    fin_map = (
-        load_or_fetch_financial_indicators(
-            clean_codes,
-            ref_date,
-            db_path.parent / "fundamentals_cache.json",
-            api_key,
-        )
-        if clean_codes
-        else {}
-    )
-
+    fin_map = load_or_fetch_financial_indicators(clean_codes, ref_date, fin_cache_file, api_key) if clean_codes else {}
     catalysts = fetch_live_catalysts_and_capital(dates, api_key)
 
     sec_chg_1d: dict[str, float] = {}
@@ -1359,13 +1780,15 @@ def run_once(args: argparse.Namespace, force_refresh_snapshot: bool = False, run
         sec_chg_1d[sc] = ((cl[-1] - cl[-2]) / cl[-2] * 100.0) if len(cl) >= 2 and cl[-2] > 0 else 0.0
 
     sec_anom_cnt: dict[str, int] = {}
-    for s, _ in clean_prelim:
+    for s, _ in prelim_stocks:
+        if not s["inGapBoard"]:
+            continue
         c = s["thscode"]
         if c in catalysts["anom"] or c in catalysts["lu"]:
             sec_anom_cnt[s["sectorCode"]] = sec_anom_cnt.get(s["sectorCode"], 0) + 1
 
     stocks_payload: list[dict[str, Any]] = []
-    for s, gaps in clean_prelim:
+    for s, gaps in prelim_stocks:
         code = s["thscode"]
         scode = s["sectorCode"]
         sec_obj = sectors_payload.get(scode) or {}
@@ -1384,34 +1807,113 @@ def run_once(args: argparse.Namespace, force_refresh_snapshot: bool = False, run
         s["catalystScore"] = scored["catalystScore"]
         s["fundScore"] = scored["fundScore"]
         s["totalScore"] = scored["totalScore"]
+        s["closeBuyScore"] = scored["closeBuyScore"]
+        s["closeBuyReason"] = scored["closeBuyReason"]
         s["setupLabel"] = scored["setupLabel"]
         s["catalystSummary"] = scored["catalystSummary"]
         s["riskFlags"] = scored["riskFlags"]
         s["volRatio"] = scored["volRatio"]
+        s["closePos"] = scored["closePos"]
         s["tags"] = scored["tags"]
         s["fundamentals"] = scored["fundamentals"]
         s["pickRank"] = None
-        s["_eligibleTop20"] = scored["eligibleTop20"]
+        s["top5Rank"] = None
+        s["_eligibleTop20"] = scored["eligibleTop20"] and s["inGapBoard"]
+        s["_eligibleTop5"] = scored["eligibleTop5"] and s["inGapBoard"]
+        s["_isLimitSealed"] = scored["isLimitSealed"]
         stocks_payload.append(s)
 
     top20_codes = select_top20_picks(stocks_payload, max_per_sector=3)
+    top5_codes = select_top5_close_buy_picks(stocks_payload)
+
     for s in stocks_payload:
         s.pop("_eligibleTop20", None)
+        s.pop("_eligibleTop5", None)
+        s.pop("_isLimitSealed", None)
+
+    by_code_map = {s["thscode"]: s for s in stocks_payload}
+    today_d = dates[-1]
+    watchlist_hist[today_d] = {
+        "date": today_d,
+        "updatedAt": stamp_str or today_d,
+        "top5": _serialize_watchlist_entries(top5_codes, by_code_map, today_d, is_top5=True),
+        "top20": _serialize_watchlist_entries(top20_codes, by_code_map, today_d, is_top5=False),
+    }
+
+    # Prune watchlist_hist to latest 15 trading dates and persist
+    keep_keys = sorted(watchlist_hist.keys())[-15:]
+    watchlist_hist = {k: watchlist_hist[k] for k in keep_keys}
+    hist_file.write_text(json.dumps(watchlist_hist, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    # Build the 5 historical watchlist tabs (昨日自选, 前日自选, 3日自选, 4日自选, 5日自选)
+    tab_defs = [
+        ("hist_1", "昨日自选", 1),
+        ("hist_2", "前日自选", 2),
+        ("hist_3", "3日自选", 3),
+        ("hist_4", "4日自选", 4),
+        ("hist_5", "5日自选", 5),
+    ]
+    history_watchlists: list[dict[str, Any]] = []
+    rev_past = list(reversed(past_5_dates))  # [T-1, T-2, T-3, T-4, T-5]
+    for idx_t, (t_key, t_label, lag_d) in enumerate(tab_defs):
+        if idx_t < len(rev_past):
+            hd = rev_past[idx_t]
+            raw_items = (watchlist_hist.get(hd) or {}).get("top20") or []
+            enriched_items = []
+            hd_idx = dates.index(hd) if hd in dates else -1
+            for it in raw_items:
+                c = it.get("thscode")
+                st_obj = by_code_map.get(c)
+                if not st_obj:
+                    continue
+                pick_close = float(it.get("pickClose") or 0)
+                if pick_close <= 0 and hd_idx >= 0:
+                    pick_close = st_obj["bars"][hd_idx][3]
+                now_close = st_obj["bars"][-1][3]
+                max_high_after = (
+                    max(b[1] for b in st_obj["bars"][hd_idx + 1 :] if b[4] > 0)
+                    if (hd_idx >= 0 and hd_idx + 1 < len(dates) and any(b[4] > 0 for b in st_obj["bars"][hd_idx + 1 :]))
+                    else now_close
+                )
+                cum_ret = round(((now_close - pick_close) / pick_close) * 100.0, 2) if pick_close > 0 else 0.0
+                max_ret = round(((max_high_after - pick_close) / pick_close) * 100.0, 2) if pick_close > 0 else 0.0
+                enriched_items.append({
+                    "rank": it.get("rank"),
+                    "thscode": c,
+                    "name": st_obj["name"],
+                    "pickDate": hd,
+                    "pickClose": round(pick_close, 2),
+                    "cumRetPct": cum_ret,
+                    "maxSurgePct": max_ret,
+                    "pickScore": it.get("score", st_obj["totalScore"]),
+                    "pickSetup": it.get("setupLabel", st_obj["setupLabel"]),
+                    "pickTags": it.get("tags", []),
+                })
+            history_watchlists.append({
+                "key": t_key,
+                "label": t_label,
+                "lagDays": lag_d,
+                "date": hd,
+                "items": enriched_items,
+            })
 
     stocks_payload.sort(
         key=lambda s: (
-            0 if s["pickRank"] is not None else 1,
-            s["pickRank"] if s["pickRank"] is not None else 999,
+            0 if s["top5Rank"] is not None else (1 if s["pickRank"] is not None else 2),
+            s["top5Rank"] if s["top5Rank"] is not None else (s["pickRank"] if s["pickRank"] is not None else 999),
             -s["totalScore"],
         )
     )
 
+    active_gap_count = sum(1 for s in stocks_payload if s["inGapBoard"])
     payload = {
         "asOfDate": stamp_str or dates[-1],
         "tradingDate": dates[-1],
         "mode": session_mode,
         "schedule": "盘中每30分钟 & 收盘自动更新",
+        "top5Codes": top5_codes,
         "top20Codes": top20_codes,
+        "historyWatchlists": history_watchlists,
         "dates": dates,
         "sectors": sectors_payload,
         "stocks": stocks_payload,
@@ -1431,8 +1933,9 @@ def run_once(args: argparse.Namespace, force_refresh_snapshot: bool = False, run
             inject_payload_into_html(art_path, payload, strip_root_style=False)
 
     print(
-        f"[{payload['asOfDate']}] Immediate-Breakout Scan complete: {len(stocks_payload)} non-ST gap stocks, "
-        f"Top-20 high-explosive picks selected (#1={top20_codes[0] if top20_codes else 'N/A'}).",
+        f"[{payload['asOfDate']}] Scan complete: {active_gap_count} active non-ST gap stocks | "
+        f"Top-5 Close-Buy={top5_codes} | Daily Top-20 #1={top20_codes[0] if top20_codes else 'N/A'} | "
+        f"5-Day History Tabs={[h['date'] + ':' + str(len(h['items'])) for h in history_watchlists]}",
         flush=True,
     )
     return payload
@@ -1463,6 +1966,7 @@ def run_daemon_scheduler(args: argparse.Namespace) -> None:
             if pq_id not in fired and cur_hm == parquet_slot:
                 fired.add(pq_id)
                 try:
+                    setattr(args, "export_seed", True)
                     run_once(args, force_refresh_snapshot=False, run_auto_sync=True)
                 except Exception as exc:
                     print(f"[Scheduler Parquet Sync Error @ {pq_id}] {exc}", flush=True)
@@ -1474,7 +1978,7 @@ def run_daemon_scheduler(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Tonghuashun A-Share Unfilled Gap Radar & Top-20 Immediate-Breakout Recommender")
+    parser = argparse.ArgumentParser(description="Tonghuashun A-Share Gap Radar: Top-5 Close-Buy, Daily Top-20 & 5-Day Watchlist Archive")
     parser.add_argument("--db", default="data/market.duckdb", help="Path to marketdb DuckDB file")
     parser.add_argument("--html", default="index.html", help="Path to dashboard HTML file to update in-place")
     parser.add_argument("--artifact-html", default="", help="Optional secondary artifact HTML path to update")

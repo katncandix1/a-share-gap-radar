@@ -8,19 +8,18 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="缺口雷达" />
   <meta name="format-detection" content="telephone=no" />
-  <title>缺口雷达 · A股未补上涨缺口与每日起爆精选Top20</title>
-  <meta name="description" content="盘中每30分钟及收盘自动扫描A股近20个交易日未回补跳空上涨缺口（剔除全部ST/*ST），结合技术起爆走势、同花顺实时题材资金催化与基本面业绩共振，每日自动推荐20只最易立即上涨的股票加入自选。" />
+  <title>缺口雷达 · 精选5股 · 每日自选与近5日历史自选看板</title>
+  <meta name="description" content="盘中每30分钟及收盘自动扫描A股近20个交易日未回补跳空上涨缺口（剔除全部ST/*ST），提供收盘买入次日看涨精选5股、每日自选20股及昨日/前日/3日/4日/5日历史自选跟踪。" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Cg stroke='%23ffffff' stroke-width='5.5' stroke-linecap='round'%3E%3Cpath d='M15 46V33'/%3E%3Cpath d='M26 46V22'/%3E%3Cpath d='M38 46V35'/%3E%3Cpath d='M49 46V16'/%3E%3C/g%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%232563eb'/%3E%3Cg stroke='%23ffffff' stroke-width='15' stroke-linecap='round'%3E%3Cpath d='M42 128V92'/%3E%3Cpath d='M73 128V62'/%3E%3Cpath d='M107 128V98'/%3E%3Cpath d='M138 128V44'/%3E%3C/g%3E%3C/svg%3E" />
   <style id="tw-compiled">/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
-@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:block))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-translate-x:0;--tw-translate-y:0;--tw-translate-z:0;--tw-space-y-reverse:0;--tw-divide-y-reverse:0;--tw-border-style:solid;--tw-leading:initial;--tw-font-weight:initial;--tw-tracking:initial;--tw-ordinal:initial;--tw-slashed-zero:initial;--tw-numeric-figure:initial;--tw-numeric-spacing:initial;--tw-numeric-fraction:initial;--tw-shadow:0 0 #0000;--tw-shadow-color:initial;--tw-shadow-alpha:100%;--tw-inset-shadow:0 0 #0000;--tw-inset-shadow-color:initial;--tw-inset-shadow-alpha:100%;--tw-ring-color:initial;--tw-ring-shadow:0 0 #0000;--tw-inset-ring-color:initial;--tw-inset-ring-shadow:0 0 #0000;--tw-ring-inset:initial;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-offset-shadow:0 0 #0000}}}@layer theme{:root,:host{--font-sans:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";--font-mono:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;--color-white:#fff;--spacing:.25rem;--container-xl:36rem;--text-xs:.75rem;--text-xs--line-height:calc(1 / .75);--text-sm:.875rem;--text-sm--line-height:calc(1.25 / .875);--text-base:1rem;--text-base--line-height:calc(1.5 / 1);--text-lg:1.125rem;--text-lg--line-height:calc(1.75 / 1.125);--text-xl:1.25rem;--text-xl--line-height:calc(1.75 / 1.25);--text-2xl:1.5rem;--text-2xl--line-height:calc(2 / 1.5);--font-weight-medium:500;--font-weight-semibold:600;--font-weight-bold:700;--tracking-tight:-.025em;--leading-tight:1.25;--leading-snug:1.375;--leading-relaxed:1.625;--radius-xs:.125rem;--radius-md:.375rem;--radius-lg:.5rem;--radius-xl:.75rem;--animate-spin:spin 1s linear infinite;--default-transition-duration:.15s;--default-transition-timing-function:cubic-bezier(.4, 0, .2, 1);--default-font-family:var(--font-sans);--default-mono-font-family:var(--font-mono)}}@layer base{*,:after,:before,::backdrop{box-sizing:border-box;border:0 solid;margin:0;padding:0}::file-selector-button{box-sizing:border-box;border:0 solid;margin:0;padding:0}html,:host{-webkit-text-size-adjust:100%;tab-size:4;line-height:1.5;font-family:var(--default-font-family,-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");font-feature-settings:var(--default-font-feature-settings,normal);font-variation-settings:var(--default-font-variation-settings,normal);-webkit-tap-highlight-color:transparent}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,samp,pre{font-family:var(--default-mono-font-family,ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);font-feature-settings:var(--default-mono-font-feature-settings,normal);font-variation-settings:var(--default-mono-font-variation-settings,normal);font-size:1em}small{font-size:80%}sub,sup{vertical-align:baseline;font-size:75%;line-height:0;position:relative}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}:-moz-focusring:where(:not(iframe)){outline:auto}progress{vertical-align:baseline}summary{display:list-item}ol,ul,menu{list-style:none}img,svg,video,canvas,audio,iframe,embed,object{vertical-align:middle;display:block}img,video{max-width:100%;height:auto}button,input,select,optgroup,textarea{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}::file-selector-button{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}:where(select:is([multiple],[size])) optgroup{font-weight:bolder}:where(select:is([multiple],[size])) optgroup option{padding-inline-start:20px}::file-selector-button{margin-inline-end:4px}::placeholder{opacity:1}@supports (not ((-webkit-appearance:-apple-pay-button))) or (contain-intrinsic-size:1px){::placeholder{color:currentColor}@supports (color:color-mix(in lab, red, red)){::placeholder{color:color-mix(in oklab, currentcolor 50%, transparent)}}}textarea{resize:vertical}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-date-and-time-value{min-height:1lh;text-align:inherit}::-webkit-datetime-edit{display:inline-flex}::-webkit-datetime-edit-fields-wrapper{padding:0}::-webkit-datetime-edit{padding-block:0}::-webkit-datetime-edit-year-field{padding-block:0}::-webkit-datetime-edit-month-field{padding-block:0}::-webkit-datetime-edit-day-field{padding-block:0}::-webkit-datetime-edit-hour-field{padding-block:0}::-webkit-datetime-edit-minute-field{padding-block:0}::-webkit-datetime-edit-second-field{padding-block:0}::-webkit-datetime-edit-millisecond-field{padding-block:0}::-webkit-datetime-edit-meridiem-field{padding-block:0}::-webkit-calendar-picker-indicator{line-height:1}:-moz-ui-invalid{box-shadow:none}button,input:where([type=button],[type=reset],[type=submit]){appearance:button}::file-selector-button{appearance:button}::-webkit-inner-spin-button{height:auto}::-webkit-outer-spin-button{height:auto}[hidden]:where(:not([hidden=until-found])){display:none!important}}@layer components;@layer utilities{.pointer-events-none{pointer-events:none}.visible{visibility:visible}.absolute{position:absolute}.fixed{position:fixed}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.top-0{top:0}.top-1\/2{top:50%}.top-20{top:calc(var(--spacing) * 20)}.right-1\.5{right:calc(var(--spacing) * 1.5)}.left-2{left:calc(var(--spacing) * 2)}.z-10{z-index:10}.z-30{z-index:30}.z-50{z-index:50}.m-0{margin:0}.mx-auto{margin-inline:auto}.-my-0\.5{margin-block:calc(var(--spacing) * -.5)}.mt-0\.5{margin-top:calc(var(--spacing) * .5)}.mt-1{margin-top:var(--spacing)}.mt-auto{margin-top:auto}.mb-1{margin-bottom:var(--spacing)}.mb-1\.5{margin-bottom:calc(var(--spacing) * 1.5)}.ml-0\.5{margin-left:calc(var(--spacing) * .5)}.ml-1{margin-left:var(--spacing)}.ml-2{margin-left:calc(var(--spacing) * 2)}.ml-auto{margin-left:auto}.block{display:block}.contents{display:contents}.flex{display:flex}.grid{display:grid}.hidden{display:none}.inline-block{display:inline-block}.inline-flex{display:inline-flex}.h-1\.5{height:calc(var(--spacing) * 1.5)}.h-2{height:calc(var(--spacing) * 2)}.h-2\.5{height:calc(var(--spacing) * 2.5)}.h-6{height:calc(var(--spacing) * 6)}.h-7{height:calc(var(--spacing) * 7)}.h-full{height:100%}.max-h-\[88vh\]{max-height:88vh}.min-h-\[16px\]{min-height:16px}.w-1\.5{width:calc(var(--spacing) * 1.5)}.w-2{width:calc(var(--spacing) * 2)}.w-2\.5{width:calc(var(--spacing) * 2.5)}.w-6{width:calc(var(--spacing) * 6)}.w-7{width:calc(var(--spacing) * 7)}.w-12{width:calc(var(--spacing) * 12)}.w-full{width:100%}.max-w-\[14px\]{max-width:14px}.max-w-\[155px\]{max-width:155px}.max-w-\[1440px\]{max-width:1440px}.max-w-xl{max-width:var(--container-xl)}.min-w-0{min-width:0}.flex-1{flex:1}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.-translate-y-1\/2{--tw-translate-y:calc(calc(1 / 2 * 100%) * -1);translate:var(--tw-translate-x) var(--tw-translate-y)}.animate-spin{animation:var(--animate-spin)}.cursor-crosshair{cursor:crosshair}.cursor-pointer{cursor:pointer}.list-disc{list-style-type:disc}.appearance-none{appearance:none}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-baseline{align-items:baseline}.items-center{align-items:center}.items-end{align-items:flex-end}.justify-between{justify-content:space-between}.justify-center{justify-content:center}.justify-end{justify-content:flex-end}.gap-0\.5{gap:calc(var(--spacing) * .5)}.gap-1{gap:var(--spacing)}.gap-1\.5{gap:calc(var(--spacing) * 1.5)}.gap-2{gap:calc(var(--spacing) * 2)}.gap-2\.5{gap:calc(var(--spacing) * 2.5)}.gap-3{gap:calc(var(--spacing) * 3)}.gap-3\.5{gap:calc(var(--spacing) * 3.5)}.gap-4{gap:calc(var(--spacing) * 4)}:where(.space-y-0\.5>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing) * .5) * var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing) * .5) * calc(1 - var(--tw-space-y-reverse)))}:where(.space-y-1>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(var(--spacing) * var(--tw-space-y-reverse));margin-block-end:calc(var(--spacing) * calc(1 - var(--tw-space-y-reverse)))}:where(.space-y-2>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing) * 2) * var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing) * 2) * calc(1 - var(--tw-space-y-reverse)))}:where(.space-y-2\.5>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing) * 2.5) * var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing) * 2.5) * calc(1 - var(--tw-space-y-reverse)))}:where(.space-y-3>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing) * 3) * var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing) * 3) * calc(1 - var(--tw-space-y-reverse)))}:where(.space-y-3\.5>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing) * 3.5) * var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing) * 3.5) * calc(1 - var(--tw-space-y-reverse)))}.gap-x-2\.5{column-gap:calc(var(--spacing) * 2.5)}.gap-x-3{column-gap:calc(var(--spacing) * 3)}.gap-y-1{row-gap:var(--spacing)}:where(.divide-y>:not(:last-child)){--tw-divide-y-reverse:0;border-bottom-style:var(--tw-border-style);border-top-style:var(--tw-border-style);border-top-width:calc(1px * var(--tw-divide-y-reverse));border-bottom-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)))}:where(.divide-\[\#f1f5f9\]>:not(:last-child)){border-color:#f1f5f9}.truncate{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.rounded{border-radius:.25rem}.rounded-full{border-radius:2147483647px}.rounded-lg{border-radius:var(--radius-lg)}.rounded-md{border-radius:var(--radius-md)}.rounded-xl{border-radius:var(--radius-xl)}.rounded-xs{border-radius:var(--radius-xs)}.rounded-t{border-top-left-radius:.25rem;border-top-right-radius:.25rem}.border{border-style:var(--tw-border-style);border-width:1px}.border-t{border-top-style:var(--tw-border-style);border-top-width:1px}.border-b{border-bottom-style:var(--tw-border-style);border-bottom-width:1px}.border-b-2{border-bottom-style:var(--tw-border-style);border-bottom-width:2px}.border-\[\#2563eb\]{border-color:#2563eb}.border-\[\#bfdbfe\]{border-color:#bfdbfe}.border-\[\#cbd5e1\]{border-color:#cbd5e1}.border-\[\#e2e8f0\]{border-color:#e2e8f0}.border-\[\#e2e8f0\]\/80{border-color:oklab(92.8761% -.00315791 -.0122172/.8)}.border-\[\#e5e9f0\]{border-color:#e5e9f0}.border-\[\#eef2f6\]{border-color:#eef2f6}.border-\[\#f1f5f9\]{border-color:#f1f5f9}.border-\[\#fcd34d\]{border-color:#fcd34d}.border-\[\#fde68a\]{border-color:#fde68a}.border-\[\#fecaca\]{border-color:#fecaca}.border-transparent{border-color:#0000}.bg-\[\#10b981\]{background-color:#10b981}.bg-\[\#2563eb\]{background-color:#2563eb}.bg-\[\#d97706\]{background-color:#d97706}.bg-\[\#eff6ff\]{background-color:#eff6ff}.bg-\[\#eff6ff\]\/75{background-color:oklab(97.048% -.00376537 -.0136734/.75)}.bg-\[\#f1f5f9\]{background-color:#f1f5f9}.bg-\[\#f4f6f9\]{background-color:#f4f6f9}.bg-\[\#f8fafc\]{background-color:#f8fafc}.bg-\[\#fafbfd\]{background-color:#fafbfd}.bg-\[\#fde68a\]{background-color:#fde68a}.bg-\[\#fef2f2\]{background-color:#fef2f2}.bg-\[\#fef3c7\]{background-color:#fef3c7}.bg-\[\#fffbeb\]{background-color:#fffbeb}.bg-white{background-color:var(--color-white)}.p-0{padding:0}.p-0\.5{padding:calc(var(--spacing) * .5)}.p-2\.5{padding:calc(var(--spacing) * 2.5)}.p-3{padding:calc(var(--spacing) * 3)}.p-3\.5{padding:calc(var(--spacing) * 3.5)}.p-4{padding:calc(var(--spacing) * 4)}.p-5{padding:calc(var(--spacing) * 5)}.px-0\.5{padding-inline:calc(var(--spacing) * .5)}.px-1{padding-inline:var(--spacing)}.px-1\.5{padding-inline:calc(var(--spacing) * 1.5)}.px-2{padding-inline:calc(var(--spacing) * 2)}.px-2\.5{padding-inline:calc(var(--spacing) * 2.5)}.px-3{padding-inline:calc(var(--spacing) * 3)}.px-3\.5{padding-inline:calc(var(--spacing) * 3.5)}.py-0\.5{padding-block:calc(var(--spacing) * .5)}.py-1{padding-block:var(--spacing)}.py-1\.5{padding-block:calc(var(--spacing) * 1.5)}.py-2{padding-block:calc(var(--spacing) * 2)}.py-2\.5{padding-block:calc(var(--spacing) * 2.5)}.py-3{padding-block:calc(var(--spacing) * 3)}.py-3\.5{padding-block:calc(var(--spacing) * 3.5)}.py-10{padding-block:calc(var(--spacing) * 10)}.pt-0\.5{padding-top:calc(var(--spacing) * .5)}.pt-1{padding-top:var(--spacing)}.pt-1\.5{padding-top:calc(var(--spacing) * 1.5)}.pt-2{padding-top:calc(var(--spacing) * 2)}.pt-2\.5{padding-top:calc(var(--spacing) * 2.5)}.pt-3{padding-top:calc(var(--spacing) * 3)}.pr-1{padding-right:var(--spacing)}.pr-2{padding-right:calc(var(--spacing) * 2)}.pr-2\.5{padding-right:calc(var(--spacing) * 2.5)}.pr-5{padding-right:calc(var(--spacing) * 5)}.pb-0\.5{padding-bottom:calc(var(--spacing) * .5)}.pb-2{padding-bottom:calc(var(--spacing) * 2)}.pb-2\.5{padding-bottom:calc(var(--spacing) * 2.5)}.pl-1{padding-left:var(--spacing)}.pl-2{padding-left:calc(var(--spacing) * 2)}.pl-2\.5{padding-left:calc(var(--spacing) * 2.5)}.pl-5{padding-left:calc(var(--spacing) * 5)}.pl-6{padding-left:calc(var(--spacing) * 6)}.text-center{text-align:center}.text-left{text-align:left}.text-right{text-align:right}.font-mono{font-family:var(--font-mono)}.font-sans{font-family:var(--font-sans)}.text-base{font-size:var(--text-base);line-height:var(--tw-leading,var(--text-base--line-height))}.text-lg{font-size:var(--text-lg);line-height:var(--tw-leading,var(--text-lg--line-height))}.text-sm{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.text-xl{font-size:var(--text-xl);line-height:var(--tw-leading,var(--text-xl--line-height))}.text-xs{font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height))}.text-\[10\.5px\]{font-size:10.5px}.text-\[10px\]{font-size:10px}.text-\[11\.5px\]{font-size:11.5px}.text-\[11px\]{font-size:11px}.leading-none{--tw-leading:1;line-height:1}.leading-relaxed{--tw-leading:var(--leading-relaxed);line-height:var(--leading-relaxed)}.leading-snug{--tw-leading:var(--leading-snug);line-height:var(--leading-snug)}.leading-tight{--tw-leading:var(--leading-tight);line-height:var(--leading-tight)}.font-bold{--tw-font-weight:var(--font-weight-bold);font-weight:var(--font-weight-bold)}.font-medium{--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium)}.font-semibold{--tw-font-weight:var(--font-weight-semibold);font-weight:var(--font-weight-semibold)}.tracking-tight{--tw-tracking:var(--tracking-tight);letter-spacing:var(--tracking-tight)}.whitespace-nowrap{white-space:nowrap}.text-\[\#0f172a\]{color:#0f172a}.text-\[\#1d4ed8\]{color:#1d4ed8}.text-\[\#94a3b8\]{color:#94a3b8}.text-\[\#2563eb\]{color:#2563eb}.text-\[\#64748b\]{color:#64748b}.text-\[\#78350f\]{color:#78350f}.text-\[\#92400e\]{color:#92400e}.text-\[\#334155\]{color:#334155}.text-\[\#475569\]{color:#475569}.text-\[\#b45309\]{color:#b45309}.text-\[\#cbd5e1\]{color:#cbd5e1}.text-\[\#d97706\]{color:#d97706}.text-\[\#dc2626\]{color:#dc2626}.text-\[\#f59e0b\]{color:#f59e0b}.text-white{color:var(--color-white)}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, )}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.accent-\[\#2563eb\]{accent-color:#2563eb}.shadow,.shadow-sm{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a), 0 1px 2px -1px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px var(--tw-shadow-color,#0000001a), 0 8px 10px -6px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.transition{transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,--tw-gradient-from,--tw-gradient-via,--tw-gradient-to,opacity,box-shadow,transform,translate,scale,rotate,filter,-webkit-backdrop-filter,backdrop-filter,display,content-visibility,overlay,pointer-events;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-all{transition-property:all;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-colors{transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,--tw-gradient-from,--tw-gradient-via,--tw-gradient-to;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.select-none{-webkit-user-select:none;user-select:none}.select-text{-webkit-user-select:text;user-select:text}@media (hover:hover){:is(:where(.group):hover .group-hover\:text-\[\#0f172a\]){color:#0f172a}:is(:where(.group):hover .group-hover\:text-\[\#2563eb\]){color:#2563eb}:is(:where(.group):hover .group-hover\:opacity-80){opacity:.8}}.placeholder\:text-\[\#94a3b8\]::placeholder{color:#94a3b8}@media (hover:hover){.hover\:bg-\[\#f1f5f9\]:hover{background-color:#f1f5f9}.hover\:bg-\[\#f8fafc\]:hover{background-color:#f8fafc}.hover\:bg-\[\#fef3c7\]\/60:hover{background-color:oklab(96.1896% -.00568002 .0577484/.6)}.hover\:text-\[\#0f172a\]:hover{color:#0f172a}.hover\:text-\[\#94a3b8\]:hover{color:#94a3b8}.hover\:text-\[\#2563eb\]:hover{color:#2563eb}.hover\:text-\[\#334155\]:hover{color:#334155}.hover\:text-\[\#f59e0b\]:hover{color:#f59e0b}.hover\:underline:hover{text-decoration-line:underline}.hover\:opacity-90:hover{opacity:.9}}.focus\:border-\[\#2563eb\]:focus{border-color:#2563eb}.focus\:bg-white:focus{background-color:var(--color-white)}.focus\:outline-none:focus{--tw-outline-style:none;outline-style:none}.active\:bg-\[\#dbeafe\]:active{background-color:#dbeafe}.active\:bg-\[\#e2e8f0\]:active{background-color:#e2e8f0}.active\:bg-\[\#f1f5f9\]:active{background-color:#f1f5f9}.disabled\:opacity-40:disabled{opacity:.4}@media (min-width:40rem){.sm\:block{display:block}.sm\:inline{display:inline}.sm\:inline-flex{display:inline-flex}.sm\:h-7{height:calc(var(--spacing) * 7)}.sm\:w-7{width:calc(var(--spacing) * 7)}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}.sm\:gap-1{gap:var(--spacing)}.sm\:gap-1\.5{gap:calc(var(--spacing) * 1.5)}.sm\:gap-2{gap:calc(var(--spacing) * 2)}.sm\:gap-3{gap:calc(var(--spacing) * 3)}.sm\:gap-5{gap:calc(var(--spacing) * 5)}.sm\:gap-6{gap:calc(var(--spacing) * 6)}:where(.sm\:space-y-2\.5>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing) * 2.5) * var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing) * 2.5) * calc(1 - var(--tw-space-y-reverse)))}:where(.sm\:space-y-3>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing) * 3) * var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing) * 3) * calc(1 - var(--tw-space-y-reverse)))}.sm\:p-4{padding:calc(var(--spacing) * 4)}.sm\:p-5{padding:calc(var(--spacing) * 5)}.sm\:px-2{padding-inline:calc(var(--spacing) * 2)}.sm\:px-2\.5{padding-inline:calc(var(--spacing) * 2.5)}.sm\:px-3{padding-inline:calc(var(--spacing) * 3)}.sm\:px-3\.5{padding-inline:calc(var(--spacing) * 3.5)}.sm\:px-5{padding-inline:calc(var(--spacing) * 5)}.sm\:px-6{padding-inline:calc(var(--spacing) * 6)}.sm\:py-3{padding-block:calc(var(--spacing) * 3)}.sm\:py-3\.5{padding-block:calc(var(--spacing) * 3.5)}.sm\:pt-3{padding-top:calc(var(--spacing) * 3)}.sm\:pr-2\.5{padding-right:calc(var(--spacing) * 2.5)}.sm\:pl-2\.5{padding-left:calc(var(--spacing) * 2.5)}.sm\:text-2xl{font-size:var(--text-2xl);line-height:var(--tw-leading,var(--text-2xl--line-height))}.sm\:text-base{font-size:var(--text-base);line-height:var(--tw-leading,var(--text-base--line-height))}.sm\:text-sm{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.sm\:text-xl{font-size:var(--text-xl);line-height:var(--tw-leading,var(--text-xl--line-height))}.sm\:text-xs{font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height))}.sm\:text-\[11px\]{font-size:11px}}@media (min-width:48rem){.md\:inline{display:inline}.md\:inline-block{display:inline-block}}@media (min-width:64rem){.lg\:col-span-5{grid-column:span 5/span 5}.lg\:col-span-7{grid-column:span 7/span 7}.lg\:flex{display:flex}.lg\:hidden{display:none}.lg\:inline{display:inline}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:gap-3\.5{gap:calc(var(--spacing) * 3.5)}.lg\:border-t-0{border-top-style:var(--tw-border-style);border-top-width:0}.lg\:border-l{border-left-style:var(--tw-border-style);border-left-width:1px}.lg\:border-\[\#eef2f6\]{border-color:#eef2f6}.lg\:pt-0{padding-top:0}.lg\:pl-5{padding-left:calc(var(--spacing) * 5)}}}@property --tw-translate-x{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-y{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-z{syntax:"*";inherits:false;initial-value:0}@property --tw-space-y-reverse{syntax:"*";inherits:false;initial-value:0}@property --tw-divide-y-reverse{syntax:"*";inherits:false;initial-value:0}@property --tw-border-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-leading{syntax:"*";inherits:false}@property --tw-font-weight{syntax:"*";inherits:false}@property --tw-tracking{syntax:"*";inherits:false}@property --tw-ordinal{syntax:"*";inherits:false}@property --tw-slashed-zero{syntax:"*";inherits:false}@property --tw-numeric-figure{syntax:"*";inherits:false}@property --tw-numeric-spacing{syntax:"*";inherits:false}@property --tw-numeric-fraction{syntax:"*";inherits:false}@property --tw-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-shadow-color{syntax:"*";inherits:false}@property --tw-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-inset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-shadow-color{syntax:"*";inherits:false}@property --tw-inset-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-ring-color{syntax:"*";inherits:false}@property --tw-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-ring-color{syntax:"*";inherits:false}@property --tw-inset-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-ring-inset{syntax:"*";inherits:false}@property --tw-ring-offset-width{syntax:"<length>";inherits:false;initial-value:0}@property --tw-ring-offset-color{syntax:"*";inherits:false;initial-value:#fff}@property --tw-ring-offset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@keyframes spin{to{transform:rotate(360deg)}}</style>
+@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:block))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-translate-x:0;--tw-translate-y:0;--tw-translate-z:0;--tw-space-y-reverse:0;--tw-divide-y-reverse:0;--tw-border-style:solid;--tw-leading:initial;--tw-font-weight:initial;--tw-tracking:initial;--tw-ordinal:initial;--tw-slashed-zero:initial;--tw-numeric-figure:initial;--tw-numeric-spacing:initial;--tw-numeric-fraction:initial;--tw-shadow:0 0 #0000;--tw-shadow-color:initial;--tw-shadow-alpha:100%;--tw-inset-shadow:0 0 #0000;--tw-inset-shadow-color:initial;--tw-inset-shadow-alpha:100%;--tw-ring-color:initial;--tw-ring-shadow:0 0 #0000;--tw-inset-ring-color:initial;--tw-inset-ring-shadow:0 0 #0000;--tw-ring-inset:initial;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-offset-shadow:0 0 #0000}}}@layer theme{:root,:host{--font-sans:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";--font-mono:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;--color-white:#fff;--spacing:.25rem;--container-xl:36rem;--text-xs:.75rem;--text-xs--line-height:calc(1 / .75);--text-sm:.875rem;--text-sm--line-height:calc(1.25 / .875);--text-base:1rem;--text-base--line-height:calc(1.5 / 1);--text-lg:1.125rem;--text-lg--line-height:calc(1.75 / 1.125);--text-xl:1.25rem;--text-xl--line-height:calc(1.75 / 1.25);--text-2xl:1.5rem;--text-2xl--line-height:calc(2 / 1.5);--font-weight-medium:500;--font-weight-semibold:600;--font-weight-bold:700;--tracking-tight:-.025em;--leading-tight:1.25;--leading-snug:1.375;--leading-relaxed:1.625;--radius-xs:.125rem;--radius-md:.375rem;--radius-lg:.5rem;--radius-xl:.75rem;--animate-spin:spin 1s linear infinite;--default-transition-duration:.15s;--default-transition-timing-function:cubic-bezier(.4, 0, .2, 1);--default-font-family:var(--font-sans);--default-mono-font-family:var(--font-mono)}}@layer base{*,:after,:before,::backdrop{box-sizing:border-box;border:0 solid;margin:0;padding:0}::file-selector-button{box-sizing:border-box;border:0 solid;margin:0;padding:0}html,:host{-webkit-text-size-adjust:100%;tab-size:4;line-height:1.5;font-family:var(--default-font-family,-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji");font-feature-settings:var(--default-font-feature-settings,normal);font-variation-settings:var(--default-font-variation-settings,normal);-webkit-tap-highlight-color:transparent}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;-webkit-text-decoration:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,samp,pre{font-family:var(--default-mono-font-family,ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace);font-feature-settings:var(--default-mono-font-feature-settings,normal);font-variation-settings:var(--default-mono-font-variation-settings,normal);font-size:1em}small{font-size:80%}sub,sup{vertical-align:baseline;font-size:75%;line-height:0;position:relative}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}:-moz-focusring:where(:not(iframe)){outline:auto}progress{vertical-align:baseline}summary{display:list-item}ol,ul,menu{list-style:none}img,svg,video,canvas,audio,iframe,embed,object{vertical-align:middle;display:block}img,video{max-width:100%;height:auto}button,input,select,optgroup,textarea{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}::file-selector-button{font:inherit;font-feature-settings:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit;opacity:1;background-color:#0000;border-radius:0}:where(select:is([multiple],[size])) optgroup{font-weight:bolder}:where(select:is([multiple],[size])) optgroup option{padding-inline-start:20px}::file-selector-button{margin-inline-end:4px}::placeholder{opacity:1}@supports (not ((-webkit-appearance:-apple-pay-button))) or (contain-intrinsic-size:1px){::placeholder{color:currentColor}@supports (color:color-mix(in lab, red, red)){::placeholder{color:color-mix(in oklab, currentcolor 50%, transparent)}}}textarea{resize:vertical}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-date-and-time-value{min-height:1lh;text-align:inherit}::-webkit-datetime-edit{display:inline-flex}::-webkit-datetime-edit-fields-wrapper{padding:0}::-webkit-datetime-edit{padding-block:0}::-webkit-datetime-edit-year-field{padding-block:0}::-webkit-datetime-edit-month-field{padding-block:0}::-webkit-datetime-edit-day-field{padding-block:0}::-webkit-datetime-edit-hour-field{padding-block:0}::-webkit-datetime-edit-minute-field{padding-block:0}::-webkit-datetime-edit-second-field{padding-block:0}::-webkit-datetime-edit-millisecond-field{padding-block:0}::-webkit-datetime-edit-meridiem-field{padding-block:0}::-webkit-calendar-picker-indicator{line-height:1}:-moz-ui-invalid{box-shadow:none}button,input:where([type=button],[type=reset],[type=submit]){appearance:button}::file-selector-button{appearance:button}::-webkit-inner-spin-button{height:auto}::-webkit-outer-spin-button{height:auto}[hidden]:where(:not([hidden=until-found])){display:none!important}}@layer components;@layer utilities{.pointer-events-none{pointer-events:none}.visible{visibility:visible}.absolute{position:absolute}.fixed{position:fixed}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0}.top-0{top:0}.top-1{top:var(--spacing)}.top-1\/2{top:50%}.top-20{top:calc(var(--spacing) * 20)}.right-1{right:var(--spacing)}.right-1\.5{right:calc(var(--spacing) * 1.5)}.left-2{left:calc(var(--spacing) * 2)}.z-10{z-index:10}.z-30{z-index:30}.z-50{z-index:50}.m-0{margin:0}.mx-auto{margin-inline:auto}.-my-0{margin-block:0}.-my-0\.5{margin-block:calc(var(--spacing) * -.5)}.mt-0{margin-top:0}.mt-0\.5{margin-top:calc(var(--spacing) * .5)}.mt-1{margin-top:var(--spacing)}.mt-auto{margin-top:auto}.mb-1{margin-bottom:var(--spacing)}.ml-0{margin-left:0}.ml-0\.5{margin-left:calc(var(--spacing) * .5)}.ml-1{margin-left:var(--spacing)}.ml-2{margin-left:calc(var(--spacing) * 2)}.ml-auto{margin-left:auto}.block{display:block}.contents{display:contents}.flex{display:flex}.grid{display:grid}.hidden{display:none}.inline{display:inline}.inline-block{display:inline-block}.inline-flex{display:inline-flex}.table{display:table}.h-1{height:var(--spacing)}.h-1\.5{height:calc(var(--spacing) * 1.5)}.h-2{height:calc(var(--spacing) * 2)}.h-2\.5{height:calc(var(--spacing) * 2.5)}.h-6{height:calc(var(--spacing) * 6)}.h-7{height:calc(var(--spacing) * 7)}.h-full{height:100%}.max-h-\[88vh\]{max-height:88vh}.min-h-\[16px\]{min-height:16px}.w-1{width:var(--spacing)}.w-1\.5{width:calc(var(--spacing) * 1.5)}.w-2{width:calc(var(--spacing) * 2)}.w-2\.5{width:calc(var(--spacing) * 2.5)}.w-6{width:calc(var(--spacing) * 6)}.w-7{width:calc(var(--spacing) * 7)}.w-12{width:calc(var(--spacing) * 12)}.w-\[118px\]{width:118px}.w-full{width:100%}.max-w-\[14px\]{max-width:14px}.max-w-\[155px\]{max-width:155px}.max-w-\[1440px\]{max-width:1440px}.max-w-xl{max-width:var(--container-xl)}.min-w-0{min-width:0}.flex-1{flex:1}.shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.-translate-y-1{--tw-translate-y:calc(var(--spacing) * -1);translate:var(--tw-translate-x) var(--tw-translate-y)}.-translate-y-1\/2{--tw-translate-y:calc(calc(1 / 2 * 100%) * -1);translate:var(--tw-translate-x) var(--tw-translate-y)}.animate-spin{animation:var(--animate-spin)}.cursor-crosshair{cursor:crosshair}.cursor-pointer{cursor:pointer}.list-disc{list-style-type:disc}.appearance-none{appearance:none}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-baseline{align-items:baseline}.items-center{align-items:center}.items-end{align-items:flex-end}.justify-between{justify-content:space-between}.justify-center{justify-content:center}.justify-end{justify-content:flex-end}.gap-0{gap:0}.gap-0\.5{gap:calc(var(--spacing) * .5)}.gap-1{gap:var(--spacing)}.gap-1\.5{gap:calc(var(--spacing) * 1.5)}.gap-2{gap:calc(var(--spacing) * 2)}.gap-2\.5{gap:calc(var(--spacing) * 2.5)}.gap-3{gap:calc(var(--spacing) * 3)}.gap-3\.5{gap:calc(var(--spacing) * 3.5)}.gap-4{gap:calc(var(--spacing) * 4)}:where(.space-y-0>:not(:last-child)){--tw-space-y-reverse:0;margin-block:0}:where(.space-y-0\.5>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing) * .5) * var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing) * .5) * calc(1 - var(--tw-space-y-reverse)))}:where(.space-y-1>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(var(--spacing) * var(--tw-space-y-reverse));margin-block-end:calc(var(--spacing) * calc(1 - var(--tw-space-y-reverse)))}:where(.space-y-2>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing) * 2) * var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing) * 2) * calc(1 - var(--tw-space-y-reverse)))}:where(.space-y-2\.5>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing) * 2.5) * var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing) * 2.5) * calc(1 - var(--tw-space-y-reverse)))}:where(.space-y-3>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing) * 3) * var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing) * 3) * calc(1 - var(--tw-space-y-reverse)))}.gap-x-2{column-gap:calc(var(--spacing) * 2)}.gap-x-2\.5{column-gap:calc(var(--spacing) * 2.5)}.gap-x-3{column-gap:calc(var(--spacing) * 3)}.gap-y-1{row-gap:var(--spacing)}:where(.divide-y>:not(:last-child)){--tw-divide-y-reverse:0;border-bottom-style:var(--tw-border-style);border-top-style:var(--tw-border-style);border-top-width:calc(1px * var(--tw-divide-y-reverse));border-bottom-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)))}:where(.divide-\[\#f1f5f9\]>:not(:last-child)){border-color:#f1f5f9}.truncate{text-overflow:ellipsis;white-space:nowrap;overflow:hidden}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.rounded{border-radius:.25rem}.rounded-full{border-radius:2147483647px}.rounded-lg{border-radius:var(--radius-lg)}.rounded-md{border-radius:var(--radius-md)}.rounded-xl{border-radius:var(--radius-xl)}.rounded-xs{border-radius:var(--radius-xs)}.rounded-t{border-top-left-radius:.25rem;border-top-right-radius:.25rem}.border{border-style:var(--tw-border-style);border-width:1px}.border-t{border-top-style:var(--tw-border-style);border-top-width:1px}.border-b{border-bottom-style:var(--tw-border-style);border-bottom-width:1px}.border-b-2{border-bottom-style:var(--tw-border-style);border-bottom-width:2px}.border-\[\#2563eb\]{border-color:#2563eb}.border-\[\#bfdbfe\]{border-color:#bfdbfe}.border-\[\#cbd5e1\]{border-color:#cbd5e1}.border-\[\#e2e8f0\]{border-color:#e2e8f0}.border-\[\#e2e8f0\]\/80{border-color:oklab(92.8761% -.00315791 -.0122172/.8)}.border-\[\#e5e9f0\]{border-color:#e5e9f0}.border-\[\#e11d48\]{border-color:#e11d48}.border-\[\#eef2f6\]{border-color:#eef2f6}.border-\[\#f1f5f9\]{border-color:#f1f5f9}.border-\[\#fcd34d\]{border-color:#fcd34d}.border-\[\#fde68a\]{border-color:#fde68a}.border-\[\#fecaca\]{border-color:#fecaca}.border-\[\#fecdd3\]{border-color:#fecdd3}.border-transparent{border-color:#0000}.bg-\[\#10b981\]{background-color:#10b981}.bg-\[\#2563eb\]{background-color:#2563eb}.bg-\[\#d97706\]{background-color:#d97706}.bg-\[\#eff6ff\]{background-color:#eff6ff}.bg-\[\#eff6ff\]\/75{background-color:oklab(97.048% -.00376537 -.0136734/.75)}.bg-\[\#f1f5f9\]{background-color:#f1f5f9}.bg-\[\#f4f6f9\]{background-color:#f4f6f9}.bg-\[\#f8fafc\]{background-color:#f8fafc}.bg-\[\#fafbfd\]{background-color:#fafbfd}.bg-\[\#fde68a\]{background-color:#fde68a}.bg-\[\#fef2f2\]{background-color:#fef2f2}.bg-\[\#fef3c7\]{background-color:#fef3c7}.bg-\[\#fff1f2\]{background-color:#fff1f2}.bg-\[\#fffbeb\]{background-color:#fffbeb}.bg-white{background-color:var(--color-white)}.p-0{padding:0}.p-0\.5{padding:calc(var(--spacing) * .5)}.p-2{padding:calc(var(--spacing) * 2)}.p-2\.5{padding:calc(var(--spacing) * 2.5)}.p-3{padding:calc(var(--spacing) * 3)}.p-4{padding:calc(var(--spacing) * 4)}.p-5{padding:calc(var(--spacing) * 5)}.px-0{padding-inline:0}.px-0\.5{padding-inline:calc(var(--spacing) * .5)}.px-1{padding-inline:var(--spacing)}.px-1\.5{padding-inline:calc(var(--spacing) * 1.5)}.px-2{padding-inline:calc(var(--spacing) * 2)}.px-2\.5{padding-inline:calc(var(--spacing) * 2.5)}.px-3{padding-inline:calc(var(--spacing) * 3)}.py-0{padding-block:0}.py-0\.5{padding-block:calc(var(--spacing) * .5)}.py-1{padding-block:var(--spacing)}.py-1\.5{padding-block:calc(var(--spacing) * 1.5)}.py-2{padding-block:calc(var(--spacing) * 2)}.py-2\.5{padding-block:calc(var(--spacing) * 2.5)}.py-3{padding-block:calc(var(--spacing) * 3)}.py-10{padding-block:calc(var(--spacing) * 10)}.pt-0{padding-top:0}.pt-0\.5{padding-top:calc(var(--spacing) * .5)}.pt-1{padding-top:var(--spacing)}.pt-1\.5{padding-top:calc(var(--spacing) * 1.5)}.pt-2{padding-top:calc(var(--spacing) * 2)}.pt-2\.5{padding-top:calc(var(--spacing) * 2.5)}.pt-3{padding-top:calc(var(--spacing) * 3)}.pr-1{padding-right:var(--spacing)}.pr-2{padding-right:calc(var(--spacing) * 2)}.pr-5{padding-right:calc(var(--spacing) * 5)}.pb-0{padding-bottom:0}.pb-0\.5{padding-bottom:calc(var(--spacing) * .5)}.pb-2{padding-bottom:calc(var(--spacing) * 2)}.pb-2\.5{padding-bottom:calc(var(--spacing) * 2.5)}.pl-1{padding-left:var(--spacing)}.pl-2{padding-left:calc(var(--spacing) * 2)}.pl-5{padding-left:calc(var(--spacing) * 5)}.pl-6{padding-left:calc(var(--spacing) * 6)}.text-center{text-align:center}.text-left{text-align:left}.text-right{text-align:right}.font-mono{font-family:var(--font-mono)}.font-sans{font-family:var(--font-sans)}.text-base{font-size:var(--text-base);line-height:var(--tw-leading,var(--text-base--line-height))}.text-lg{font-size:var(--text-lg);line-height:var(--tw-leading,var(--text-lg--line-height))}.text-sm{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.text-xl{font-size:var(--text-xl);line-height:var(--tw-leading,var(--text-xl--line-height))}.text-xs{font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height))}.text-\[10\.5px\]{font-size:10.5px}.text-\[10px\]{font-size:10px}.text-\[11\.5px\]{font-size:11.5px}.text-\[11px\]{font-size:11px}.leading-none{--tw-leading:1;line-height:1}.leading-relaxed{--tw-leading:var(--leading-relaxed);line-height:var(--leading-relaxed)}.leading-snug{--tw-leading:var(--leading-snug);line-height:var(--leading-snug)}.leading-tight{--tw-leading:var(--leading-tight);line-height:var(--leading-tight)}.font-bold{--tw-font-weight:var(--font-weight-bold);font-weight:var(--font-weight-bold)}.font-medium{--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium)}.font-semibold{--tw-font-weight:var(--font-weight-semibold);font-weight:var(--font-weight-semibold)}.tracking-tight{--tw-tracking:var(--tracking-tight);letter-spacing:var(--tracking-tight)}.whitespace-nowrap{white-space:nowrap}.text-\[\#0f172a\]{color:#0f172a}.text-\[\#1d4ed8\]{color:#1d4ed8}.text-\[\#1e40af\]{color:#1e40af}.text-\[\#9f1239\]{color:#9f1239}.text-\[\#94a3b8\]{color:#94a3b8}.text-\[\#2563eb\]{color:#2563eb}.text-\[\#64748b\]{color:#64748b}.text-\[\#78350f\]{color:#78350f}.text-\[\#92400e\]{color:#92400e}.text-\[\#334155\]{color:#334155}.text-\[\#475569\]{color:#475569}.text-\[\#b45309\]{color:#b45309}.text-\[\#be123c\]{color:#be123c}.text-\[\#cbd5e1\]{color:#cbd5e1}.text-\[\#d97706\]{color:#d97706}.text-\[\#dc2626\]{color:#dc2626}.text-\[\#e11d48\]{color:#e11d48}.text-\[\#f59e0b\]{color:#f59e0b}.text-white{color:var(--color-white)}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal, ) var(--tw-slashed-zero, ) var(--tw-numeric-figure, ) var(--tw-numeric-spacing, ) var(--tw-numeric-fraction, )}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.accent-\[\#2563eb\]{accent-color:#2563eb}.shadow-sm{--tw-shadow:0 1px 3px 0 var(--tw-shadow-color,#0000001a), 0 1px 2px -1px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px var(--tw-shadow-color,#0000001a), 0 8px 10px -6px var(--tw-shadow-color,#0000001a);box-shadow:var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow)}.transition{transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,--tw-gradient-from,--tw-gradient-via,--tw-gradient-to,opacity,box-shadow,transform,translate,scale,rotate,filter,-webkit-backdrop-filter,backdrop-filter,display,content-visibility,overlay,pointer-events;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-all{transition-property:all;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-colors{transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,--tw-gradient-from,--tw-gradient-via,--tw-gradient-to;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.select-none{-webkit-user-select:none;user-select:none}.select-text{-webkit-user-select:text;user-select:text}@media (hover:hover){:is(:where(.group):hover .group-hover\:text-\[\#0f172a\]){color:#0f172a}:is(:where(.group):hover .group-hover\:text-\[\#2563eb\]){color:#2563eb}:is(:where(.group):hover .group-hover\:opacity-80){opacity:.8}}.placeholder\:text-\[\#94a3b8\]::placeholder{color:#94a3b8}@media (hover:hover){.hover\:bg-\[\#f1f5f9\]:hover{background-color:#f1f5f9}.hover\:bg-\[\#f8fafc\]:hover{background-color:#f8fafc}.hover\:bg-\[\#fef3c7\]\/60:hover{background-color:oklab(96.1896% -.00568002 .0577484/.6)}.hover\:text-\[\#0f172a\]:hover{color:#0f172a}.hover\:text-\[\#94a3b8\]:hover{color:#94a3b8}.hover\:text-\[\#334155\]:hover{color:#334155}.hover\:text-\[\#be123c\]:hover{color:#be123c}.hover\:text-\[\#f59e0b\]:hover{color:#f59e0b}.hover\:underline:hover{text-decoration-line:underline}.hover\:opacity-90:hover{opacity:.9}}.focus\:border-\[\#2563eb\]:focus{border-color:#2563eb}.focus\:bg-white:focus{background-color:var(--color-white)}.focus\:outline-none:focus{--tw-outline-style:none;outline-style:none}.active\:bg-\[\#dbeafe\]:active{background-color:#dbeafe}.active\:bg-\[\#e2e8f0\]:active{background-color:#e2e8f0}.active\:bg-\[\#f1f5f9\]:active{background-color:#f1f5f9}.disabled\:opacity-40:disabled{opacity:.4}@media (min-width:40rem){.sm\:block{display:block}.sm\:flex{display:flex}.sm\:hidden{display:none}.sm\:inline{display:inline}.sm\:inline-flex{display:inline-flex}.sm\:h-7{height:calc(var(--spacing) * 7)}.sm\:w-7{width:calc(var(--spacing) * 7)}.sm\:w-\[148px\]{width:148px}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-6{grid-template-columns:repeat(6,minmax(0,1fr))}.sm\:gap-1{gap:var(--spacing)}.sm\:gap-1\.5{gap:calc(var(--spacing) * 1.5)}.sm\:gap-2{gap:calc(var(--spacing) * 2)}.sm\:gap-3{gap:calc(var(--spacing) * 3)}.sm\:gap-5{gap:calc(var(--spacing) * 5)}.sm\:gap-6{gap:calc(var(--spacing) * 6)}:where(.sm\:space-y-2\.5>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing) * 2.5) * var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing) * 2.5) * calc(1 - var(--tw-space-y-reverse)))}:where(.sm\:space-y-3>:not(:last-child)){--tw-space-y-reverse:0;margin-block-start:calc(calc(var(--spacing) * 3) * var(--tw-space-y-reverse));margin-block-end:calc(calc(var(--spacing) * 3) * calc(1 - var(--tw-space-y-reverse)))}.sm\:p-4{padding:calc(var(--spacing) * 4)}.sm\:p-5{padding:calc(var(--spacing) * 5)}.sm\:px-2{padding-inline:calc(var(--spacing) * 2)}.sm\:px-2\.5{padding-inline:calc(var(--spacing) * 2.5)}.sm\:px-3{padding-inline:calc(var(--spacing) * 3)}.sm\:px-3\.5{padding-inline:calc(var(--spacing) * 3.5)}.sm\:px-5{padding-inline:calc(var(--spacing) * 5)}.sm\:px-6{padding-inline:calc(var(--spacing) * 6)}.sm\:py-3{padding-block:calc(var(--spacing) * 3)}.sm\:py-3\.5{padding-block:calc(var(--spacing) * 3.5)}.sm\:pt-3{padding-top:calc(var(--spacing) * 3)}.sm\:pr-2\.5{padding-right:calc(var(--spacing) * 2.5)}.sm\:pl-2\.5{padding-left:calc(var(--spacing) * 2.5)}.sm\:text-2xl{font-size:var(--text-2xl);line-height:var(--tw-leading,var(--text-2xl--line-height))}.sm\:text-base{font-size:var(--text-base);line-height:var(--tw-leading,var(--text-base--line-height))}.sm\:text-sm{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.sm\:text-xl{font-size:var(--text-xl);line-height:var(--tw-leading,var(--text-xl--line-height))}.sm\:text-xs{font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height))}.sm\:text-\[11px\]{font-size:11px}.sm\:text-\[13px\]{font-size:13px}}@media (min-width:48rem){.md\:inline-block{display:inline-block}}@media (min-width:64rem){.lg\:col-span-5{grid-column:span 5/span 5}.lg\:col-span-7{grid-column:span 7/span 7}.lg\:flex{display:flex}.lg\:hidden{display:none}.lg\:inline{display:inline}.lg\:grid-cols-12{grid-template-columns:repeat(12,minmax(0,1fr))}.lg\:gap-3\.5{gap:calc(var(--spacing) * 3.5)}.lg\:border-t-0{border-top-style:var(--tw-border-style);border-top-width:0}.lg\:border-l{border-left-style:var(--tw-border-style);border-left-width:1px}.lg\:border-\[\#eef2f6\]{border-color:#eef2f6}.lg\:pt-0{padding-top:0}.lg\:pl-5{padding-left:calc(var(--spacing) * 5)}}}@property --tw-translate-x{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-y{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-z{syntax:"*";inherits:false;initial-value:0}@property --tw-space-y-reverse{syntax:"*";inherits:false;initial-value:0}@property --tw-divide-y-reverse{syntax:"*";inherits:false;initial-value:0}@property --tw-border-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-leading{syntax:"*";inherits:false}@property --tw-font-weight{syntax:"*";inherits:false}@property --tw-tracking{syntax:"*";inherits:false}@property --tw-ordinal{syntax:"*";inherits:false}@property --tw-slashed-zero{syntax:"*";inherits:false}@property --tw-numeric-figure{syntax:"*";inherits:false}@property --tw-numeric-spacing{syntax:"*";inherits:false}@property --tw-numeric-fraction{syntax:"*";inherits:false}@property --tw-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-shadow-color{syntax:"*";inherits:false}@property --tw-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-inset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-shadow-color{syntax:"*";inherits:false}@property --tw-inset-shadow-alpha{syntax:"<percentage>";inherits:false;initial-value:100%}@property --tw-ring-color{syntax:"*";inherits:false}@property --tw-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-inset-ring-color{syntax:"*";inherits:false}@property --tw-inset-ring-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@property --tw-ring-inset{syntax:"*";inherits:false}@property --tw-ring-offset-width{syntax:"<length>";inherits:false;initial-value:0}@property --tw-ring-offset-color{syntax:"*";inherits:false;initial-value:#fff}@property --tw-ring-offset-shadow{syntax:"*";inherits:false;initial-value:0 0 #0000}@keyframes spin{to{transform:rotate(360deg)}}</style>
   <style>
     html, body {
       -webkit-tap-highlight-color: transparent;
       padding-bottom: env(safe-area-inset-bottom, 0px);
     }
-    /* Mobile (< 600px): compact upper list + lower K-line both reachable on 1st screen; >= 600px: side-by-side */
     #main-split-grid {
       display: grid;
       grid-template-columns: 1fr;
@@ -28,18 +27,18 @@
       align-items: start;
     }
     #table-scroll-box {
-      max-height: 238px;
+      max-height: 360px;
       transition: max-height 0.2s ease;
     }
     #table-scroll-box.mobile-list-tall {
-      max-height: 490px;
+      max-height: 620px;
     }
     .mobile-only-bar {
       display: flex;
     }
     @media (min-width: 600px) {
       #main-split-grid {
-        grid-template-columns: minmax(275px, 5fr) minmax(310px, 7fr);
+        grid-template-columns: minmax(280px, 5fr) minmax(315px, 7fr);
         gap: 14px;
       }
       #main-split-grid.chart-expanded {
@@ -50,7 +49,7 @@
       }
       #card-kline-pane {
         position: sticky;
-        top: 60px;
+        top: 90px;
       }
       #table-scroll-box,
       #table-scroll-box.mobile-list-tall {
@@ -71,16 +70,19 @@
     #kline-canvas {
       touch-action: pan-y;
     }
+    #top-nav-tabs::-webkit-scrollbar,
     #table-scroll-box::-webkit-scrollbar,
     #window-pills::-webkit-scrollbar {
       width: 4px;
-      height: 4px;
+      height: 3px;
     }
+    #top-nav-tabs::-webkit-scrollbar-thumb,
     #table-scroll-box::-webkit-scrollbar-thumb,
     #window-pills::-webkit-scrollbar-thumb {
       background: #cbd5e1;
       border-radius: 9999px;
     }
+    #top-nav-tabs::-webkit-scrollbar-track,
     #table-scroll-box::-webkit-scrollbar-track,
     #window-pills::-webkit-scrollbar-track {
       background: transparent;
@@ -89,47 +91,33 @@
 </head>
 <body class="bg-[#f4f6f9] text-[#0f172a] antialiased m-0 p-0">
 
-  <!-- Top Navigation Bar -->
+  <!-- Sticky Header: Brand + Status Row & 8-Column Scrollable Tab Bar -->
   <header class="bg-white border-b border-[#e5e9f0] sticky top-0 z-30" style="padding-top: env(safe-area-inset-top, 0px);">
-    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 flex items-center justify-between gap-1.5 sm:gap-2" style="height:50px;">
-      <div class="flex items-center gap-3 sm:gap-6 min-w-0 h-full">
-        <!-- Brand -->
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-lg bg-[#2563eb] flex items-center justify-center text-white shadow-sm">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M5 17v-5" /><path d="M10 17V8" /><path d="M15 17v-3" /><path d="M20 17V5" />
-            </svg>
-          </div>
-          <h1 class="text-sm sm:text-base font-bold tracking-tight text-[#0f172a] whitespace-nowrap">缺口雷达</h1>
-          <span class="hidden md:inline-block px-1.5 py-0.5 text-[11px] font-medium rounded bg-[#f1f5f9] text-[#475569] whitespace-nowrap">无ST</span>
+    <!-- Row 1: Brand + Live Timestamp + Refresh + Rules -->
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-6 flex items-center justify-between gap-2" style="height:44px;">
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-6 h-6 rounded-lg bg-[#2563eb] flex items-center justify-center text-white shadow-sm shrink-0">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 17v-5" /><path d="M10 17V8" /><path d="M15 17v-3" /><path d="M20 17V5" />
+          </svg>
         </div>
-
-        <!-- Nav Tabs -->
-        <nav class="flex items-center gap-3.5 sm:gap-5 h-full text-xs sm:text-sm font-medium">
-          <button id="nav-tab-board" type="button" class="h-full inline-flex items-center border-b-2 border-[#2563eb] text-[#2563eb] font-semibold px-0.5 transition-colors whitespace-nowrap">
-            缺口看板
-          </button>
-          <button id="nav-tab-fav" type="button" class="h-full inline-flex items-center gap-1 border-b-2 border-transparent text-[#64748b] hover:text-[#0f172a] px-0.5 transition-colors whitespace-nowrap" title="按技术起爆走势+同花顺实时题材资金催化+业绩共振自动推荐20只">
-            <span>我的自选</span>
-            <span class="hidden lg:inline text-[11px] px-1.5 py-0.2 rounded bg-[#fef3c7] text-[#b45309] font-medium">起爆精选20</span>
-            <span id="fav-count-pill" class="px-1.5 py-0.2 text-xs rounded-full bg-[#eff6ff] text-[#2563eb] font-mono">20</span>
-          </button>
-        </nav>
+        <h1 class="text-sm sm:text-base font-bold tracking-tight text-[#0f172a] whitespace-nowrap">缺口雷达</h1>
+        <span class="px-1.5 py-0.5 text-[10.5px] font-medium rounded bg-[#f1f5f9] text-[#475569] whitespace-nowrap">已剔除ST</span>
+        <div class="hidden sm:flex items-center gap-1.5 text-xs text-[#64748b] ml-2 truncate">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#10b981] inline-block shrink-0"></span>
+          <span id="top-status-stamp" class="truncate">盘中每30分 &amp; 收盘自动更新 · --</span>
+        </div>
       </div>
 
-      <!-- Auto-Update Status & Rules -->
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-        <div class="hidden lg:flex items-center gap-1.5 text-xs text-[#64748b]">
-          <span id="live-dot" class="w-2 h-2 rounded-full bg-[#10b981] inline-block"></span>
-          <span id="top-status-stamp" class="whitespace-nowrap">盘中每30分 &amp; 收盘自动更新 · --</span>
-        </div>
-        <button id="btn-manual-refresh" type="button" title="立即检查最新盘中/收盘数据快照" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-[#e2e8f0] bg-white active:bg-[#f1f5f9] hover:bg-[#f8fafc] text-xs font-medium text-[#475569] transition-colors">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="mobile-short-stamp" class="sm:hidden text-[10.5px] text-[#64748b] font-mono">--</span>
+        <button id="btn-manual-refresh" type="button" title="立即检查最新盘中/收盘数据快照" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-[#e2e8f0] bg-white active:bg-[#f1f5f9] hover:bg-[#f8fafc] text-xs font-medium text-[#475569] transition-colors">
           <svg id="icon-refresh" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
           </svg>
           <span class="hidden sm:inline">刷新</span>
         </button>
-        <button id="btn-open-rules" type="button" class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg border border-[#e2e8f0] bg-white active:bg-[#f1f5f9] hover:bg-[#f8fafc] text-xs font-medium text-[#475569] transition-colors whitespace-nowrap">
+        <button id="btn-open-rules" type="button" class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg border border-[#e2e8f0] bg-white active:bg-[#f1f5f9] hover:bg-[#f8fafc] text-xs font-medium text-[#475569] transition-colors whitespace-nowrap">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
           </svg>
@@ -138,42 +126,78 @@
       </div>
     </div>
 
-    <!-- Mobile / Tablet Compact Live Timestamp Bar -->
-    <div class="lg:hidden bg-[#f8fafc] border-t border-[#eef2f6] px-3 py-1 flex items-center justify-between text-[11px] text-[#64748b]">
-      <div class="flex items-center gap-1.5 truncate">
-        <span class="w-1.5 h-1.5 rounded-full bg-[#10b981] shrink-0"></span>
-        <span id="mobile-status-stamp" class="truncate">盘中每30分 &amp; 收盘自动更新 · --</span>
-      </div>
-      <span class="text-[#94a3b8] shrink-0 ml-2">已剔除全部ST</span>
+    <!-- Row 2: 8 Ordered Navigation Tabs: 缺口看板 | 精选(5) | 每日自选(20) | 昨日自选 | 前日自选 | 3日自选 | 4日自选 | 5日自选 -->
+    <div class="border-t border-[#f1f5f9] bg-white">
+      <nav id="top-nav-tabs" aria-label="主栏目切换" class="max-w-[1440px] mx-auto px-3 sm:px-6 flex items-center gap-3.5 sm:gap-5 overflow-x-auto whitespace-nowrap text-xs sm:text-[13px] font-medium" style="height:40px;">
+        <button type="button" data-tab="board" class="main-nav-tab h-full inline-flex items-center gap-1 border-b-2 border-[#2563eb] text-[#2563eb] font-semibold px-0.5 shrink-0">
+          <span>缺口看板</span>
+          <span id="pill-board" class="px-1.5 py-0.2 text-[11px] rounded-full bg-[#eff6ff] text-[#2563eb] font-mono">--</span>
+        </button>
+
+        <button type="button" data-tab="top5" class="main-nav-tab h-full inline-flex items-center gap-1 border-b-2 border-transparent text-[#e11d48] hover:text-[#be123c] font-semibold px-0.5 shrink-0" title="按当天收盘价买入、第二天最有望大涨的5只精选股（每30min与收盘同步更新）">
+          <span>🔥 精选</span>
+          <span id="pill-top5" class="px-1.5 py-0.2 text-[11px] rounded-full bg-[#fff1f2] text-[#e11d48] font-mono font-bold">5</span>
+        </button>
+
+        <button type="button" data-tab="fav" class="main-nav-tab h-full inline-flex items-center gap-1 border-b-2 border-transparent text-[#64748b] hover:text-[#0f172a] px-0.5 shrink-0" title="今日技术起爆+催化+基本面共振推荐的20只自选股">
+          <span>每日自选</span>
+          <span id="pill-fav" class="px-1.5 py-0.2 text-[11px] rounded-full bg-[#eff6ff] text-[#2563eb] font-mono">20</span>
+        </button>
+
+        <button type="button" data-tab="hist_1" class="main-nav-tab h-full inline-flex items-center gap-1 border-b-2 border-transparent text-[#64748b] hover:text-[#0f172a] px-0.5 shrink-0">
+          <span>昨日自选</span>
+          <span id="pill-hist_1" class="px-1.5 py-0.2 text-[11px] rounded-full bg-[#f1f5f9] text-[#64748b] font-mono">20</span>
+        </button>
+
+        <button type="button" data-tab="hist_2" class="main-nav-tab h-full inline-flex items-center gap-1 border-b-2 border-transparent text-[#64748b] hover:text-[#0f172a] px-0.5 shrink-0">
+          <span>前日自选</span>
+          <span id="pill-hist_2" class="px-1.5 py-0.2 text-[11px] rounded-full bg-[#f1f5f9] text-[#64748b] font-mono">20</span>
+        </button>
+
+        <button type="button" data-tab="hist_3" class="main-nav-tab h-full inline-flex items-center gap-1 border-b-2 border-transparent text-[#64748b] hover:text-[#0f172a] px-0.5 shrink-0">
+          <span>3日自选</span>
+          <span id="pill-hist_3" class="px-1.5 py-0.2 text-[11px] rounded-full bg-[#f1f5f9] text-[#64748b] font-mono">20</span>
+        </button>
+
+        <button type="button" data-tab="hist_4" class="main-nav-tab h-full inline-flex items-center gap-1 border-b-2 border-transparent text-[#64748b] hover:text-[#0f172a] px-0.5 shrink-0">
+          <span>4日自选</span>
+          <span id="pill-hist_4" class="px-1.5 py-0.2 text-[11px] rounded-full bg-[#f1f5f9] text-[#64748b] font-mono">20</span>
+        </button>
+
+        <button type="button" data-tab="hist_5" class="main-nav-tab h-full inline-flex items-center gap-1 border-b-2 border-transparent text-[#64748b] hover:text-[#0f172a] px-0.5 shrink-0">
+          <span>5日自选</span>
+          <span id="pill-hist_5" class="px-1.5 py-0.2 text-[11px] rounded-full bg-[#f1f5f9] text-[#64748b] font-mono">20</span>
+        </button>
+      </nav>
     </div>
   </header>
 
   <!-- Main Workspace Container -->
   <div class="max-w-[1440px] mx-auto px-2 sm:px-5 py-2.5 sm:py-3.5 space-y-2.5 sm:space-y-3">
 
-    <!-- Top KPI & 20-Day Gap Formation Bar Chart Card -->
-    <section aria-label="全市场缺口统计概览" class="bg-white rounded-xl border border-[#e5e9f0] px-3 sm:px-5 py-2.5 sm:py-3">
+    <!-- Top KPI & 20-Day Gap Formation Bar Chart Card (Unified Full-Market Scope on both Mobile & Desktop!) -->
+    <section aria-label="全市场缺口统一统计概览" class="bg-white rounded-xl border border-[#e5e9f0] px-3 sm:px-5 py-2.5 sm:py-3">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 lg:gap-3.5 items-center">
 
-        <!-- Left 4 KPI Metrics -->
+        <!-- Left 4 Unified Full-Market KPI Metrics -->
         <div class="lg:col-span-5 grid grid-cols-4 gap-1.5 sm:gap-3">
-          <div id="kpi-box-total" class="cursor-pointer group py-0.5" title="点击查看近20日全部未补缺口股（已永久剔除ST/*ST）">
-            <div class="text-[11px] sm:text-xs text-[#64748b] group-hover:text-[#0f172a] whitespace-nowrap">入选(无ST)</div>
+          <div id="kpi-box-total" class="cursor-pointer group py-0.5" title="点击回到全市场缺口看板（已永久剔除ST/*ST）">
+            <div class="text-[11px] sm:text-xs text-[#64748b] group-hover:text-[#0f172a] whitespace-nowrap">全市场缺口</div>
             <div class="mt-0.5 flex items-baseline gap-0.5 sm:gap-1">
               <span id="stat-total-stocks" class="text-base sm:text-2xl font-bold text-[#0f172a] font-mono tabular-nums">--</span>
               <span class="text-[11px] text-[#94a3b8]">只</span>
             </div>
           </div>
 
-          <div id="kpi-box-today" class="cursor-pointer group py-0.5" title="点击筛选当日新增跳空缺口">
-            <div class="text-[11px] sm:text-xs text-[#64748b] group-hover:text-[#2563eb] whitespace-nowrap">当日新增</div>
+          <div id="kpi-box-today" class="cursor-pointer group py-0.5" title="点击查看全市场当日新增跳空缺口股票">
+            <div class="text-[11px] sm:text-xs text-[#64748b] group-hover:text-[#2563eb] whitespace-nowrap">当日新缺口</div>
             <div class="mt-0.5 flex items-baseline gap-0.5 sm:gap-1">
               <span id="stat-today-new" class="text-base sm:text-2xl font-bold text-[#2563eb] font-mono tabular-nums">--</span>
               <span class="text-[11px] text-[#94a3b8]">只</span>
             </div>
           </div>
 
-          <div id="kpi-box-strong" class="cursor-pointer group py-0.5" title="点击切换仅看 RSI 强于同花顺行业">
+          <div id="kpi-box-strong" class="cursor-pointer group py-0.5" title="点击查看全市场 RSI 强于同花顺行业的缺口股">
             <div class="text-[11px] sm:text-xs text-[#64748b] group-hover:text-[#0f172a] whitespace-nowrap">强于行业</div>
             <div class="mt-0.5 flex items-baseline gap-0.5 sm:gap-1">
               <span id="stat-strong-rsi" class="text-base sm:text-2xl font-bold text-[#0f172a] font-mono tabular-nums">--</span>
@@ -181,52 +205,50 @@
             </div>
           </div>
 
-          <div id="kpi-box-top20" class="cursor-pointer group rounded-lg bg-[#fffbeb] border border-[#fde68a] px-2 py-1 -my-0.5" title="点击进入「我的自选」查看今日最易立即上涨的起爆共振20只">
-            <div class="text-[11px] sm:text-xs font-semibold text-[#b45309] whitespace-nowrap">★ 起爆精选</div>
+          <div id="kpi-box-top5" class="cursor-pointer group rounded-lg bg-[#fff1f2] border border-[#fecdd3] px-2 py-1 -my-0.5" title="点击进入「精选」查看按当天收盘价买入、次日最易大涨的 5 只金股">
+            <div class="text-[11px] sm:text-xs font-semibold text-[#be123c] whitespace-nowrap">🔥 收盘精选</div>
             <div class="mt-0.5 flex items-baseline gap-0.5 sm:gap-1">
-              <span id="stat-top20-cnt" class="text-base sm:text-2xl font-bold text-[#d97706] font-mono tabular-nums">20</span>
-              <span class="text-[11px] text-[#b45309]">自选</span>
+              <span id="stat-top5-cnt" class="text-base sm:text-2xl font-bold text-[#e11d48] font-mono tabular-nums">5</span>
+              <span class="text-[11px] text-[#be123c]">买点</span>
             </div>
           </div>
         </div>
 
-        <!-- Right 20-Day Gap Formation Mini Bar Chart -->
+        <!-- Right 20-Day Gap Formation Mini Bar Chart (Full-Market Unified) -->
         <div class="lg:col-span-7 border-t border-[#f1f5f9] pt-2 lg:border-t-0 lg:pt-0 lg:border-l lg:border-[#eef2f6] lg:pl-5">
           <div class="flex items-center justify-between text-[11px] sm:text-xs mb-1">
-            <span class="font-semibold text-[#334155]">缺口形成日期</span>
+            <span class="font-semibold text-[#334155]">全市场缺口形成日分布</span>
             <div class="flex items-center gap-2">
               <span id="bar-filter-hint" class="text-[#94a3b8]">近 20 交易日 · 点击按日筛选</span>
               <button id="btn-reset-day" type="button" class="hidden text-[#2563eb] hover:underline font-medium">清除按日</button>
             </div>
           </div>
           <div id="day-bars-container" class="grid gap-1 items-end" style="grid-template-columns: repeat(20, minmax(0, 1fr)); height: 32px;">
-            <!-- 20 bars dynamically rendered -->
           </div>
           <div id="day-bars-labels" class="grid text-[10px] sm:text-[11px] text-[#94a3b8] font-mono mt-0.5" style="grid-template-columns: repeat(20, minmax(0, 1fr));">
-            <!-- Sparse date labels aligned under bars -->
           </div>
         </div>
 
       </div>
     </section>
 
-    <!-- Main Two-Column Content Grid (Mobile: compact list + immediate K-line; >=600px: side-by-side) -->
+    <!-- Main Two-Column Content Grid (Mobile: stacked list + K-line; >=600px: side-by-side) -->
     <main id="main-split-grid">
 
       <!-- LEFT CARD: Stock Table -->
-      <section id="card-table-pane" aria-label="上涨缺口股票列表" class="bg-white rounded-xl border border-[#e5e9f0] overflow-hidden flex flex-col min-w-0">
+      <section id="card-table-pane" aria-label="股票列表" class="bg-white rounded-xl border border-[#e5e9f0] overflow-hidden flex flex-col min-w-0">
 
         <!-- Title + Search + Filter Toggle -->
         <div class="px-3 sm:px-3.5 pt-2.5 sm:pt-3 pb-2 space-y-2">
           <div class="flex items-center justify-between gap-1.5">
-            <div class="flex items-center gap-1.5 shrink-0">
-              <h2 id="left-pane-title" class="text-sm sm:text-base font-bold text-[#0f172a] whitespace-nowrap">上涨缺口</h2>
-              <span id="table-count-badge" class="px-1.5 py-0.5 text-xs font-semibold rounded-full bg-[#eff6ff] text-[#2563eb] font-mono tabular-nums">--</span>
-              <button id="btn-reset-top20-fav" type="button" class="hidden text-xs text-[#b45309] hover:underline font-medium whitespace-nowrap">恢复20只</button>
+            <div class="flex items-center gap-1.5 min-w-0">
+              <h2 id="left-pane-title" class="text-sm sm:text-base font-bold text-[#0f172a] truncate">上涨缺口</h2>
+              <span id="table-count-badge" class="px-1.5 py-0.5 text-xs font-semibold rounded-full bg-[#eff6ff] text-[#2563eb] font-mono tabular-nums shrink-0">--</span>
+              <button id="btn-reset-top20-fav" type="button" class="hidden text-xs text-[#b45309] hover:underline font-medium whitespace-nowrap shrink-0">恢复20只</button>
             </div>
 
-            <div class="flex items-center gap-1.5 min-w-0 flex-1 justify-end">
-              <div class="relative min-w-0 flex-1 max-w-[155px]">
+            <div class="flex items-center gap-1.5 shrink-0">
+              <div class="relative w-[118px] sm:w-[148px]">
                 <svg class="absolute left-2 top-1/2 -translate-y-1/2 text-[#94a3b8]" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
                 </svg>
@@ -246,9 +268,8 @@
             </div>
           </div>
 
-          <!-- Watchlist Daily Top-20 Notice Banner (visible in 我的自选 tab) -->
-          <div id="fav-recommend-banner" class="hidden rounded-lg bg-[#fffbeb] border border-[#fde68a] px-2.5 py-1.5 text-[11px] text-[#92400e] leading-snug">
-            ★ 聚焦<strong>买进即涨</strong>：按<strong>技术起爆(42)+题材资金催化(33)+业绩共振(25)</strong>精选20只（已剔除炸板/出货/一字死板）
+          <!-- Dynamic Tab Context Banner (精选 / 每日自选 / 历史5日自选) -->
+          <div id="tab-context-banner" class="hidden rounded-lg px-2.5 py-1.5 text-[11px] leading-snug">
           </div>
 
           <!-- Expandable Filter Drawer -->
@@ -286,11 +307,10 @@
             </div>
           </div>
 
-          <!-- Window Quick Tabs -->
+          <!-- Window Quick Tabs (Shown ONLY on 缺口看板 so watchlist tabs always show full 5 / 20 stocks!) -->
           <div id="window-pills" class="flex items-center gap-1 overflow-x-auto whitespace-nowrap text-xs pb-0.5">
             <button type="button" data-win="ALL_20" class="win-pill px-2 py-1 rounded-md bg-[#eff6ff] text-[#2563eb] font-semibold">全部 20 日</button>
-            <button type="button" data-win="TOP20" class="win-pill px-2 py-1 rounded-md text-[#b45309] hover:bg-[#fef3c7]/60 font-medium">★ 起爆Top20</button>
-            <button type="button" data-win="D0" class="win-pill px-2 py-1 rounded-md text-[#64748b] hover:bg-[#f1f5f9]">当日</button>
+            <button type="button" data-win="D0" class="win-pill px-2 py-1 rounded-md text-[#64748b] hover:bg-[#f1f5f9]">当日新缺口</button>
             <button type="button" data-win="D1" class="win-pill px-2 py-1 rounded-md text-[#64748b] hover:bg-[#f1f5f9]">昨天</button>
             <button type="button" data-win="D2" class="win-pill px-2 py-1 rounded-md text-[#64748b] hover:bg-[#f1f5f9]">前天</button>
             <button type="button" data-win="W5" class="win-pill px-2 py-1 rounded-md text-[#64748b] hover:bg-[#f1f5f9]">近 5 日</button>
@@ -298,22 +318,13 @@
           </div>
         </div>
 
-        <!-- Independently Scrollable Stock Table -->
+        <!-- Scrollable Stock Table -->
         <div id="table-scroll-box" class="overflow-x-auto overflow-y-auto border-t border-[#eef2f6]">
           <table class="w-full text-[11.5px] sm:text-xs border-collapse">
-            <thead class="sticky top-0 z-10 bg-[#fafbfd]">
-              <tr class="text-[#94a3b8] border-b border-[#eef2f6] select-none">
-                <th data-sort="name" class="py-2 pl-2 sm:pl-2.5 pr-1 text-left font-medium cursor-pointer hover:text-[#334155] whitespace-nowrap">股票/催化 <span class="sort-ind">⇅</span></th>
-                <th data-sort="totalScore" class="py-2 px-1 text-right font-medium cursor-pointer text-[#2563eb] whitespace-nowrap" title="技术起爆(42)+题材资金催化(33)+业绩共振(25)">爆发分 <span class="sort-ind">▾</span></th>
-                <th data-sort="chgPct" class="py-2 px-1 text-right font-medium cursor-pointer hover:text-[#334155] whitespace-nowrap">涨跌 <span class="sort-ind">⇅</span></th>
-                <th data-sort="gapDate" class="py-2 px-1 text-center font-medium cursor-pointer hover:text-[#334155] whitespace-nowrap">缺口日 <span class="sort-ind">⇅</span></th>
-                <th data-sort="remainPct" class="py-2 px-1 text-right font-medium cursor-pointer hover:text-[#334155] whitespace-nowrap">剩余 <span class="sort-ind">⇅</span></th>
-                <th data-sort="stockRsi" class="col-rsi-wide py-2 px-1 text-right font-medium cursor-pointer hover:text-[#334155] whitespace-nowrap">RSI <span class="sort-ind">⇅</span></th>
-                <th data-sort="deltaRsi" class="py-2 pl-1 pr-2 sm:pr-2.5 text-right font-medium cursor-pointer hover:text-[#334155] whitespace-nowrap">较行业 <span class="sort-ind">⇅</span></th>
-              </tr>
+            <thead id="stock-thead" class="sticky top-0 z-10 bg-[#fafbfd]">
+              <!-- Dynamically rendered for live board/top5/fav vs historical archive tabs -->
             </thead>
             <tbody id="stock-tbody" class="divide-y divide-[#f1f5f9]">
-              <!-- Populated rows -->
             </tbody>
           </table>
         </div>
@@ -322,7 +333,7 @@
         <div class="px-3 sm:px-3.5 py-2 border-t border-[#eef2f6] flex items-center justify-between text-xs text-[#94a3b8] mt-auto bg-white">
           <div class="flex items-center gap-2">
             <span id="page-range-info" class="font-mono tabular-nums">0–0 / 0 只</span>
-            <button id="btn-mobile-list-height" type="button" class="mobile-only-bar items-center text-[#2563eb] font-medium px-1.5 py-0.5 rounded bg-[#eff6ff]">展开列表 ▾</button>
+            <button id="btn-mobile-list-height" type="button" class="mobile-only-bar items-center text-[#2563eb] font-medium px-1.5 py-0.5 rounded bg-[#eff6ff]">展开全部 ▾</button>
           </div>
           <div class="flex items-center gap-2">
             <button id="btn-page-prev" type="button" class="w-6 h-6 rounded border border-[#e2e8f0] inline-flex items-center justify-center active:bg-[#f1f5f9] hover:bg-[#f8fafc] text-[#475569] disabled:opacity-40">&lt;</button>
@@ -332,10 +343,10 @@
         </div>
       </section>
 
-      <!-- RIGHT CARD: K-Line Chart, Live Catalyst & Resonance Workstation -->
+      <!-- RIGHT CARD: K-Line Chart, Close-Buy Logic, Catalyst & Resonance Workstation -->
       <section id="card-kline-pane" aria-label="个股前复权日K线、实时催化与行业RSI对比" class="bg-white rounded-xl border border-[#e5e9f0] p-3 sm:p-5 space-y-2 sm:space-y-2.5 min-w-0">
 
-        <!-- Mobile One-Thumb Quick Prev / Next Switcher Bar (visible on < 600px phones) -->
+        <!-- Mobile One-Thumb Quick Prev / Next Switcher Bar -->
         <div class="mobile-only-bar items-center justify-between gap-2 pb-2 border-b border-[#eef2f6] text-xs">
           <button id="btn-m-prev-stock" type="button" class="px-2.5 py-1.5 rounded-lg bg-[#f8fafc] border border-[#e2e8f0] active:bg-[#e2e8f0] font-medium text-[#334155]">
             ◀ 上一只
@@ -346,15 +357,16 @@
           </button>
         </div>
 
-        <!-- 1. Stock Title, Setup Type & Latest Price Header -->
+        <!-- 1. Stock Title, Badges & Latest Price Header -->
         <div class="flex items-baseline justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
             <h2 id="det-name" class="text-lg sm:text-xl font-bold text-[#0f172a] tracking-tight">--</h2>
             <span id="det-code" class="text-xs sm:text-sm text-[#94a3b8] font-mono">--</span>
             <span id="det-sector" class="px-1.5 sm:px-2 py-0.5 text-xs rounded bg-[#f1f5f9] text-[#475569] font-medium">--</span>
-            <span id="det-pick-badge" class="hidden px-1.5 sm:px-2 py-0.5 text-xs rounded bg-[#fef3c7] border border-[#fcd34d] text-[#b45309] font-semibold">★ 起爆精选 #1</span>
+            <span id="det-top5-badge" class="hidden px-1.5 sm:px-2 py-0.5 text-xs rounded bg-[#fff1f2] border border-[#fecdd3] text-[#e11d48] font-bold">🔥 精选 #1</span>
+            <span id="det-pick-badge" class="hidden px-1.5 sm:px-2 py-0.5 text-xs rounded bg-[#fef3c7] border border-[#fcd34d] text-[#b45309] font-semibold">★ 自选 #1</span>
             <span id="det-setup-badge" class="px-1.5 sm:px-2 py-0.5 text-xs rounded bg-[#eff6ff] text-[#2563eb] font-semibold">--</span>
-            <button id="btn-det-star" type="button" title="加入/移出我的自选" class="text-lg leading-none text-[#cbd5e1] hover:text-[#f59e0b] transition-colors px-1">
+            <button id="btn-det-star" type="button" title="手动加入/移出每日自选" class="text-lg leading-none text-[#cbd5e1] hover:text-[#f59e0b] transition-colors px-1">
               ☆
             </button>
           </div>
@@ -365,8 +377,12 @@
           </div>
         </div>
 
+        <!-- Historical Pick Performance Strip (Shown when viewing 昨日/前日/3日/4日/5日自选) -->
+        <div id="det-hist-strip" class="hidden rounded-lg bg-[#eff6ff] border border-[#bfdbfe] px-2.5 sm:px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#1e40af]">
+        </div>
+
         <!-- 2. Warm Amber Gap Summary & Multi-Gap Switcher Strip -->
-        <div class="rounded-lg bg-[#fffbeb] border border-[#fde68a] px-2.5 sm:px-3 py-1.5 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1 text-xs">
+        <div id="det-gap-strip" class="rounded-lg bg-[#fffbeb] border border-[#fde68a] px-2.5 sm:px-3 py-1.5 flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1 text-xs">
           <div class="flex flex-wrap items-center gap-2">
             <div class="relative inline-flex items-center">
               <select
@@ -388,7 +404,7 @@
               <div id="gap-retain-bar" class="h-full bg-[#d97706] rounded-full" style="width: 100%;"></div>
             </div>
             <span id="gap-touch-status" class="text-[#92400e]">尚未回补</span>
-            <span class="text-[#92400e]">剩余 <strong id="gap-remain-pct" class="font-mono font-semibold">--</strong></span>
+            <span id="gap-remain-wrap" class="text-[#92400e]">剩余 <strong id="gap-remain-pct" class="font-mono font-semibold">--</strong></span>
           </div>
         </div>
 
@@ -435,17 +451,20 @@
           <canvas id="kline-canvas" class="w-full block cursor-crosshair"></canvas>
         </div>
 
-        <!-- 6. 3D Immediate-Breakout Score + Live Tonghuashun Catalyst/Dragon-Tiger + Fundamentals -->
+        <!-- 6. Score + Close-Buy Next-Day Surge Logic + Tonghuashun Catalyst + Fundamentals -->
         <div class="rounded-lg bg-[#f8fafc] border border-[#e2e8f0] px-2.5 sm:px-3 py-2.5 space-y-2 text-xs">
           <div class="flex flex-wrap items-center justify-between gap-1.5">
             <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-              <span class="font-semibold text-[#0f172a]">起爆爆发分</span>
+              <span id="det-score-title" class="font-semibold text-[#0f172a]">起爆爆发分</span>
               <span id="det-total-score" class="px-1.5 py-0.5 rounded bg-[#eff6ff] text-[#2563eb] font-bold font-mono tabular-nums">--</span>
               <span id="det-sub-scores" class="text-[11px] sm:text-xs text-[#64748b] font-mono tabular-nums">技术 --/42 · 催化 --/33 · 基本面 --/25</span>
             </div>
             <div id="det-tags-wrap" class="flex flex-wrap items-center gap-1">
-              <!-- Real catalyst & momentum badges -->
             </div>
+          </div>
+
+          <!-- Top-5 Dedicated Close-Buy Next-Day Surge Rationale -->
+          <div id="det-closebuy-box" class="hidden rounded bg-[#fff1f2] border border-[#fecdd3] px-2.5 py-1.5 text-[#9f1239] leading-relaxed font-medium select-text">
           </div>
 
           <!-- Official Tonghuashun Real-Time Catalyst / Dragon-Tiger / Hot-Rank Attribution -->
@@ -501,24 +520,25 @@
     </main>
   </div>
 
-  <!-- Screening Rules, Top-20 Immediate-Breakout Model & Auto-Sync Modal -->
+  <!-- Rules & Scoring Modal -->
   <div id="modal-rules" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4" style="background:rgba(15,23,42,0.45);">
     <div class="bg-white rounded-xl border border-[#e2e8f0] max-w-xl w-full max-h-[88vh] overflow-y-auto p-4 sm:p-5 space-y-3 shadow-xl">
       <div class="flex items-center justify-between pb-2.5 border-b border-[#eef2f6]">
-        <h3 class="text-sm sm:text-base font-bold text-[#0f172a]">「买进即涨」三维起爆精选模型与手机使用说明</h3>
+        <h3 class="text-sm sm:text-base font-bold text-[#0f172a]">精选 5 股、每日自选与 5 日历史自选规则</h3>
         <button id="btn-close-rules" type="button" class="px-2.5 py-1 rounded-md border border-[#e2e8f0] text-xs text-[#475569] hover:bg-[#f8fafc]">关闭</button>
       </div>
       <div class="space-y-2.5 text-xs text-[#334155] leading-relaxed">
-        <p><strong>1. 手机浏览器添加到主屏幕</strong>：在 iPhone Safari 点击底部「分享 → 添加到主屏幕」，或在安卓浏览器点击菜单「添加到主屏幕」，即可像原生 App 一样一键打开，支持触屏滑动查看任意一日 K 线开高低收与 RSI。</p>
-        <p><strong>2. 未回补上涨缺口底池（标准 A · 永久剔除 ST/*ST）</strong>：基于同花顺前复权日线（<code class="font-mono bg-[#f1f5f9] px-1 rounded">v_daily_qfq</code>），永久剔除全部 <code class="font-mono">ST / *ST / 退市</code> 股，锁定近 20 日存在未封闭上涨跳空缺口的强势底池。</p>
-        <p><strong>3. 每日精选 Top 20（「买入后最可能立即上涨」100 分制共振模型）</strong>：</p>
+        <p><strong>1. 🔥 精选（5只 · 按当天收盘价买入，第二天能大涨）</strong>：</p>
         <ul class="list-disc pl-5 space-y-1 text-[#475569]">
-          <li><strong>技术起爆走势（42分）</strong>：当日实心/光头进攻阳线与收盘高位占比（15分，严惩冲高回落长上影）+ 新突破缺口或缺口缩量洗盘后放量 N 字二次起爆（10分）+ 均线多头向上发散与温和放量突破阶段前高（11分）+ 较同花顺行业超额 RSI 领涨（6分）。</li>
-          <li><strong>题材与主力资金催化（33分）</strong>：接入同花顺实时<strong>个股异动原因解读</strong>与风口涨停题材（13分）+ 近 3 日<strong>龙虎榜机构席位与游资大额净买入</strong>（10分）+ 同花顺<strong>人气飙升榜 / 热股榜 Top100</strong> 及当日领涨主线行业共振（10分）。</li>
-          <li><strong>基本面业绩共振（25分 + 多维共振奖励）</strong>：最新季报归母净利同比与营收同比高增长、高扣非 ROE 及合理 PE 弹性空间，「技术突破 + 实时催化 + 业绩高增」三击共振额外加分。</li>
-          <li><strong>实战排雷一票否决</strong>：自动剔除<strong>当日涨停炸板股</strong>、<strong>龙虎榜机构/主力大额净卖出股</strong>、<strong>全天一字无换手死板（买不进）</strong>、<strong>3连板以上高位鱼尾妖股</strong>、<strong>严重异动监管股</strong>及<strong>业绩双杀暴雷股</strong>；同行业最多入选 3 只。</li>
+          <li><strong>100% 收盘可买</strong>：严格剔除当天已封死涨停买不进的股票、炸板回落股、龙虎榜净卖出股与全部 ST 股。</li>
+          <li><strong>尾盘抢筹 + N 字反包突破</strong>：基于全市场历史实证回测，重点锁定收盘价紧贴全天最高价（日内收盘位 ≥ 72%，无上影线抛压）、分歧洗盘后放量光头阳反包突破昨高或 20 日新高、叠加同花顺实时题材/资金催化与业绩正增长的最强 5 只买点（单行业优先只选 1 只龙头）。</li>
+          <li><strong>同步频率</strong>：每个交易日<strong>盘中每 30 分钟</strong>及<strong>收盘后</strong>同步动态重算更新。</li>
         </ul>
-        <p><strong>4. 盘中每 30 分钟 &amp; 收盘后自动更新</strong>：交易日盘中每 30 分钟及收盘后自动刷新全市场行情、异动催化、飙升热榜与 Top 20 自选名单，网页每 60 秒自动无感同步。</p>
+        <p><strong>2. 每日自选（20只）与近 5 日历史自选归档</strong>：</p>
+        <ul class="list-disc pl-5 space-y-1 text-[#475569]">
+          <li><strong>每日自选（20只）</strong>：按技术起爆（42分）+ 题材资金催化（33分）+ 基本面业绩共振（25分）每日与每 30 分钟动态推荐 20 只股票。</li>
+          <li><strong>昨日自选 / 前日自选 / 3日自选 / 4日自选 / 5日自选</strong>：系统自动归档保存过去 5 个交易日每天选出的 20 只自选股票，并在列表和 K 线图上直接标注<strong>入选日标记</strong>、<strong>入选后最高冲高涨幅</strong>与<strong>入选至今累计涨跌</strong>，方便复盘验证与跟踪回踩买点。</li>
+        </ul>
         <div class="pt-1.5 flex items-center justify-between gap-2 border-t border-[#eef2f6]">
           <span class="text-[#64748b]">支持手动导入离线快照 <code class="font-mono">daily_payload.json</code>：</span>
           <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-[#2563eb] text-white font-medium hover:opacity-90 shrink-0">
@@ -531,13 +551,13 @@
   </div>
 
   <script>
-    window.MARKET_PAYLOAD = {"asOfDate":"--","tradingDate":"--","mode":"live","top20Codes":[],"dates":[],"sectors":{},"stocks":[]};
+    window.MARKET_PAYLOAD = {"asOfDate":"--","tradingDate":"--","mode":"live","top5Codes":[],"top20Codes":[],"historyWatchlists":[],"dates":[],"sectors":{},"stocks":[]};
 
     (function () {
       'use strict';
 
       const PAGE_SIZE = 40;
-      const FAV_STORAGE_KEY = 'gap_radar_fav_v3';
+      const FAV_STORAGE_KEY = 'gap_radar_fav_v4';
 
       let favStore = {
         syncedDate: '',
@@ -557,6 +577,36 @@
       } catch (_) {}
 
       const favSet = new Set();
+
+      const state = {
+        navTab: 'board',       // 'board' | 'top5' | 'fav' | 'hist_1' | 'hist_2' | 'hist_3' | 'hist_4' | 'hist_5'
+        win: 'ALL_20',         // applies ONLY when navTab === 'board'
+        exactLag: null,        // applies ONLY when navTab === 'board'
+        search: '',
+        sector: 'ALL',
+        minGapPct: 0,
+        strongOnly: false,
+        hasCatalystOnly: false,
+        sortKey: 'totalScore',
+        sortDir: 'desc',
+        page: 1,
+        selectedCode: null,
+        selectedGapIdx: 0,
+        rangeBars: 60,
+        expanded: false,
+        mobileTallList: false,
+        hoverGlobalIdx: null,
+        allStocks: [],
+        gapBoardStocks: [],
+        top5Codes: [],
+        histByKey: new Map(),  // 'hist_1'..'hist_5' -> { key, label, date, items, byCode: Map }
+        filtered: [],
+        byCode: new Map(),
+      };
+
+      function isHistTab(tab) {
+        return tab.startsWith('hist_');
+      }
 
       function syncFavSetWithPayload() {
         const payload = window.MARKET_PAYLOAD || {};
@@ -585,8 +635,8 @@
         try {
           localStorage.setItem(FAV_STORAGE_KEY, JSON.stringify(favStore));
         } catch (_) {}
-        const pill = document.getElementById('fav-count-pill');
-        pill.textContent = String(favSet.size);
+        const pill = document.getElementById('pill-fav');
+        if (pill) pill.textContent = String(favSet.size);
 
         const resetBtn = document.getElementById('btn-reset-top20-fav');
         const hasCustomDiff = favStore.manualRemoveToday.length > 0 || favStore.manualAdd.length > 0;
@@ -677,29 +727,6 @@
         return (num >= 0 ? '+' : '') + num.toFixed(1) + '%';
       }
 
-      const state = {
-        navTab: 'board',
-        win: 'ALL_20',
-        exactLag: null,
-        search: '',
-        sector: 'ALL',
-        minGapPct: 0,
-        strongOnly: false,
-        hasCatalystOnly: false,
-        sortKey: 'totalScore',
-        sortDir: 'desc',
-        page: 1,
-        selectedCode: null,
-        selectedGapIdx: 0,
-        rangeBars: 60,
-        expanded: false,
-        mobileTallList: false,
-        hoverGlobalIdx: null,
-        allStocks: [],
-        filtered: [],
-        byCode: new Map(),
-      };
-
       function processPayload() {
         const payload = window.MARKET_PAYLOAD || {};
         const dates = payload.dates || [];
@@ -707,11 +734,11 @@
         if (!n) return;
         const lastIdx = n - 1;
 
-        const modeLabel = payload.mode === 'intraday' ? '盘中实时(30m自动更新)' : '收盘实盘(30m/盘后自动更新)';
-        const fullStamp = modeLabel + ' · ' + (payload.asOfDate || dates[lastIdx]);
-        document.getElementById('top-status-stamp').textContent = fullStamp;
-        const mStamp = document.getElementById('mobile-status-stamp');
-        if (mStamp) mStamp.textContent = fullStamp;
+        const asOf = payload.asOfDate || dates[lastIdx];
+        const modeLabel = payload.mode === 'intraday' ? '盘中实时(每30分更新)' : '收盘实盘(30分/盘后自动更新)';
+        document.getElementById('top-status-stamp').textContent = modeLabel + ' · ' + asOf;
+        const mShort = document.getElementById('mobile-short-stamp');
+        if (mShort) mShort.textContent = asOf.slice(5, 16);
 
         const sectorCache = {};
         Object.keys(payload.sectors || {}).forEach((sc) => {
@@ -723,7 +750,9 @@
         });
 
         state.allStocks = [];
+        state.gapBoardStocks = [];
         state.byCode.clear();
+        state.top5Codes = Array.isArray(payload.top5Codes) ? payload.top5Codes : [];
         const sectorCounts = {};
 
         (payload.stocks || []).forEach((raw) => {
@@ -740,7 +769,11 @@
             volWan: b[4],
             amtYi: b[5],
           }));
-          if (!bars[lastIdx] || bars[lastIdx].volWan <= 0) return;
+
+          // Find latest traded bar
+          let latestTradedIdx = lastIdx;
+          while (latestTradedIdx >= 0 && bars[latestTradedIdx].volWan <= 0) latestTradedIdx--;
+          if (latestTradedIdx < 0) return;
 
           const tradedIdx = [];
           const tradedCloses = [];
@@ -814,25 +847,27 @@
               }
             }
           }
-          if (!gaps20.length) return;
 
           gaps20.sort((a, b) => a.lag - b.lag);
-          const primaryGap = gaps20[0];
+          const inGapBoard = (raw.inGapBoard !== false) && gaps20.length > 0 && bars[lastIdx].volWan > 0;
+          const primaryGap = gaps20[0] || null;
 
-          let prevTraded = lastIdx - 1;
+          let prevTraded = latestTradedIdx - 1;
           while (prevTraded >= 0 && bars[prevTraded].volWan <= 0) prevTraded--;
-          const prevClose = prevTraded >= 0 ? closes[prevTraded] : bars[lastIdx].o;
-          const chgPct = ((closes[lastIdx] - prevClose) / prevClose) * 100;
+          const prevClose = prevTraded >= 0 ? closes[prevTraded] : bars[latestTradedIdx].o;
+          const chgPct = ((closes[latestTradedIdx] - prevClose) / prevClose) * 100;
 
-          const stockRsi = stockRsiArr[lastIdx] ?? 50;
-          const secRsi = secRsiArr[lastIdx] ?? 50;
-          const rsRsi = rsRsiArr[lastIdx] ?? 50;
+          const stockRsi = stockRsiArr[latestTradedIdx] ?? 50;
+          const secRsi = secRsiArr[latestTradedIdx] ?? 50;
+          const rsRsi = rsRsiArr[latestTradedIdx] ?? 50;
           const deltaRsi = stockRsi - secRsi;
 
           const catScore = typeof raw.catalystScore === 'number' ? raw.catalystScore : 0;
           const tags = Array.isArray(raw.tags) ? raw.tags : [];
 
-          sectorCounts[raw.sectorCode] = (sectorCounts[raw.sectorCode] || 0) + 1;
+          if (inGapBoard) {
+            sectorCounts[raw.sectorCode] = (sectorCounts[raw.sectorCode] || 0) + 1;
+          }
 
           const item = {
             thscode: raw.thscode,
@@ -840,6 +875,7 @@
             name: raw.name,
             sectorCode: raw.sectorCode,
             sectorName: sec ? sec.name : raw.sectorCode,
+            inGapBoard,
             bars,
             ma5,
             ma10,
@@ -849,7 +885,7 @@
             rsRsiArr,
             gaps20,
             primaryGap,
-            close: closes[lastIdx],
+            close: closes[latestTradedIdx],
             chgPct,
             stockRsi,
             secRsi,
@@ -859,18 +895,40 @@
             catalystScore: catScore,
             fundScore: typeof raw.fundScore === 'number' ? raw.fundScore : 0,
             totalScore: typeof raw.totalScore === 'number' ? raw.totalScore : 0,
+            closeBuyScore: typeof raw.closeBuyScore === 'number' ? raw.closeBuyScore : (raw.totalScore || 0),
+            closeBuyReason: raw.closeBuyReason || '',
             setupLabel: raw.setupLabel || '缺口多头趋势',
             catalystSummary: raw.catalystSummary || '',
             riskFlags: Array.isArray(raw.riskFlags) ? raw.riskFlags : [],
             volRatio: typeof raw.volRatio === 'number' ? raw.volRatio : 1,
             pickRank: typeof raw.pickRank === 'number' ? raw.pickRank : null,
+            top5Rank: typeof raw.top5Rank === 'number' ? raw.top5Rank : null,
             tags,
             fundamentals: raw.fundamentals || {},
             hasCatalyst: catScore >= 6 || tags.some((t) => t.startsWith('🔥') || t.includes('净买') || t.includes('榜#')),
           };
           state.allStocks.push(item);
+          if (inGapBoard) state.gapBoardStocks.push(item);
           state.byCode.set(item.thscode, item);
         });
+
+        // Index 5 historical watchlists
+        state.histByKey.clear();
+        (payload.historyWatchlists || []).forEach((hw) => {
+          const mapC = new Map();
+          (hw.items || []).forEach((it) => {
+            if (state.byCode.has(it.thscode)) mapC.set(it.thscode, it);
+          });
+          state.histByKey.set(hw.key, {
+            ...hw,
+            byCode: mapC,
+          });
+          const pillEl = document.getElementById('pill-' + hw.key);
+          if (pillEl) pillEl.textContent = String(mapC.size);
+        });
+
+        document.getElementById('pill-board').textContent = String(state.gapBoardStocks.length);
+        document.getElementById('pill-top5').textContent = String(state.top5Codes.length || 5);
 
         const selSec = document.getElementById('select-sector');
         const prevVal = selSec.value || 'ALL';
@@ -893,32 +951,67 @@
         syncFavSetWithPayload();
       }
 
-      function getBaseUniverse() {
-        return state.allStocks.filter((it) => {
-          if (state.navTab === 'fav' && !favSet.has(it.thscode)) return false;
-          return true;
-        });
-      }
-
       function renderTopOverview() {
-        const allClean = state.allStocks;
-        const base = getBaseUniverse();
-        const todayCnt = base.filter((it) => it.gaps20.some((g) => g.lag === 0)).length;
-        const strongCnt = base.filter((it) => it.deltaRsi > 0).length;
-        const top20Cnt = allClean.filter((it) => it.pickRank !== null).length;
+        // ALWAYS compute from full-market active gapBoardStocks so Mobile & Desktop NEVER show different market counts!
+        const mkt = state.gapBoardStocks;
+        const todayCnt = mkt.filter((it) => it.gaps20.some((g) => g.lag === 0)).length;
+        const strongCnt = mkt.filter((it) => it.deltaRsi > 0).length;
 
-        document.getElementById('stat-total-stocks').textContent = String(base.length);
+        document.getElementById('stat-total-stocks').textContent = String(mkt.length);
         document.getElementById('stat-today-new').textContent = String(todayCnt);
         document.getElementById('stat-strong-rsi').textContent = String(strongCnt);
-        document.getElementById('stat-top20-cnt').textContent = String(top20Cnt || favSet.size);
+        document.getElementById('stat-top5-cnt').textContent = String(state.top5Codes.length || 5);
 
-        document.getElementById('left-pane-title').textContent =
-          state.navTab === 'fav' ? '我的自选 · 起爆精选' : '上涨缺口';
-        const banner = document.getElementById('fav-recommend-banner');
-        if (state.navTab === 'fav') banner.classList.remove('hidden');
-        else banner.classList.add('hidden');
+        // Update nav tab active styling
+        document.querySelectorAll('.main-nav-tab').forEach((btn) => {
+          const t = btn.getAttribute('data-tab');
+          const active = t === state.navTab;
+          if (t === 'top5') {
+            btn.className =
+              'main-nav-tab h-full inline-flex items-center gap-1 border-b-2 px-0.5 shrink-0 transition-colors ' +
+              (active ? 'border-[#e11d48] text-[#e11d48] font-bold' : 'border-transparent text-[#e11d48] hover:text-[#be123c] font-semibold');
+          } else {
+            btn.className =
+              'main-nav-tab h-full inline-flex items-center gap-1 border-b-2 px-0.5 shrink-0 transition-colors ' +
+              (active ? 'border-[#2563eb] text-[#2563eb] font-semibold' : 'border-transparent text-[#64748b] hover:text-[#0f172a]');
+          }
+        });
+
+        // Show sub-window date pills ONLY on 缺口看板 (`board`)
+        const winPills = document.getElementById('window-pills');
+        if (state.navTab === 'board') winPills.classList.remove('hidden');
+        else winPills.classList.add('hidden');
+
+        // Dynamic Title & Context Banner
+        const titleEl = document.getElementById('left-pane-title');
+        const bannerEl = document.getElementById('tab-context-banner');
+        if (state.navTab === 'board') {
+          titleEl.textContent = '上涨缺口';
+          bannerEl.classList.add('hidden');
+        } else if (state.navTab === 'top5') {
+          titleEl.textContent = '精选 · 收盘买入次日看涨';
+          bannerEl.className = 'rounded-lg bg-[#fff1f2] border border-[#fecdd3] px-2.5 py-1.5 text-[11px] text-[#9f1239] leading-snug';
+          bannerEl.innerHTML = '🔥 <strong>收盘价买得进 + 次日大涨潜力 Top 5</strong>：严剔封死涨停股 · 优选尾盘高位抢筹/N字反包 + 实时题材催化 + 业绩共振（每30min与收盘同步更新）';
+        } else if (state.navTab === 'fav') {
+          titleEl.textContent = '每日自选 · 今日起爆';
+          bannerEl.className = 'rounded-lg bg-[#fffbeb] border border-[#fde68a] px-2.5 py-1.5 text-[11px] text-[#92400e] leading-snug';
+          bannerEl.innerHTML = '★ 按<strong>技术起爆(42)+题材资金催化(33)+业绩共振(25)</strong>自动精选 20 只（每30min与收盘同步更新）';
+        } else if (isHistTab(state.navTab)) {
+          const hw = state.histByKey.get(state.navTab);
+          if (hw) {
+            titleEl.textContent = hw.label + ' · ' + hw.date.slice(5);
+            const items = Array.from(hw.byCode.values());
+            const avgMax = items.length ? (items.reduce((s, x) => s + (x.maxSurgePct || 0), 0) / items.length) : 0;
+            const winMaxCnt = items.filter((x) => (x.maxSurgePct || 0) > 0).length;
+            bannerEl.className = 'rounded-lg bg-[#eff6ff] border border-[#bfdbfe] px-2.5 py-1.5 text-[11px] text-[#1e40af] leading-snug';
+            bannerEl.innerHTML =
+              '📅 <strong>' + hw.date + ' 收盘选出 ' + items.length + ' 只存档</strong> · 入选后最高冲高均值 <strong>' +
+              (avgMax >= 0 ? '+' : '') + avgMax.toFixed(2) + '%</strong>（冲高红盘 ' + winMaxCnt + '/' + items.length + ' 只）';
+          }
+        }
         persistFavStore();
 
+        // 20-Day Full-Market Formation Bar Chart
         const dates = window.MARKET_PAYLOAD.dates || [];
         const n = dates.length;
         const barsWrap = document.getElementById('day-bars-container');
@@ -928,26 +1021,31 @@
 
         const countsByLag = [];
         for (let lag = 19; lag >= 0; lag--) {
-          const cnt = base.filter((it) => it.gaps20.some((g) => g.lag === lag)).length;
+          const cnt = mkt.filter((it) => it.gaps20.some((g) => g.lag === lag)).length;
           countsByLag.push({ lag, cnt, mmdd: n - 1 - lag >= 0 ? dates[n - 1 - lag].slice(5).replace('-', '/') : '' });
         }
         const maxCnt = Math.max(1, ...countsByLag.map((x) => x.cnt));
 
         countsByLag.forEach((entry, idx) => {
           const hPx = entry.cnt === 0 ? 3 : Math.max(5, Math.round((entry.cnt / maxCnt) * 30));
-          const isSelected = state.exactLag === entry.lag;
+          const isSelected = state.navTab === 'board' && state.exactLag === entry.lag;
           const isToday = entry.lag === 0;
 
           const btn = document.createElement('button');
           btn.type = 'button';
-          btn.title = entry.mmdd + (entry.lag === 0 ? ' (当日)' : entry.lag === 1 ? ' (昨天)' : entry.lag === 2 ? ' (前天)' : '') + '：' + entry.cnt + ' 只未补缺口';
+          btn.title = entry.mmdd + (entry.lag === 0 ? ' (当日)' : entry.lag === 1 ? ' (昨天)' : entry.lag === 2 ? ' (前天)' : '') + '：全市场 ' + entry.cnt + ' 只未补缺口';
           btn.className = 'w-full flex items-end justify-center h-full group focus:outline-none';
           const barColor = isSelected ? '#1d4ed8' : (isToday ? '#2563eb' : '#93b4ff');
           btn.innerHTML =
             '<span class="w-full max-w-[14px] rounded-t transition-all group-hover:opacity-80" style="height:' +
             hPx + 'px;background:' + barColor + ';"></span>';
           btn.addEventListener('click', () => {
-            state.exactLag = state.exactLag === entry.lag ? null : entry.lag;
+            if (state.navTab !== 'board') {
+              state.navTab = 'board';
+              state.exactLag = entry.lag;
+            } else {
+              state.exactLag = state.exactLag === entry.lag ? null : entry.lag;
+            }
             state.page = 1;
             refreshView();
           });
@@ -962,7 +1060,7 @@
 
         const resetBtn = document.getElementById('btn-reset-day');
         const hintEl = document.getElementById('bar-filter-hint');
-        if (state.exactLag !== null) {
+        if (state.navTab === 'board' && state.exactLag !== null) {
           const dStr = dates[n - 1 - state.exactLag] ? dates[n - 1 - state.exactLag].slice(5).replace('-', '/') : '';
           hintEl.textContent = '已按日筛选：' + dStr;
           resetBtn.classList.remove('hidden');
@@ -973,37 +1071,56 @@
       }
 
       function displayGapFor(it) {
-        if (state.exactLag !== null) {
-          const found = it.gaps20.find((g) => g.lag === state.exactLag);
-          if (found) return found;
+        if (!it.gaps20.length) return null;
+        if (state.navTab === 'board') {
+          if (state.exactLag !== null) {
+            const found = it.gaps20.find((g) => g.lag === state.exactLag);
+            if (found) return found;
+          }
+          if (state.win === 'D0') return it.gaps20.find((g) => g.lag === 0) || it.primaryGap;
+          if (state.win === 'D1') return it.gaps20.find((g) => g.lag === 1) || it.primaryGap;
+          if (state.win === 'D2') return it.gaps20.find((g) => g.lag === 2) || it.primaryGap;
         }
-        if (state.win === 'D0') return it.gaps20.find((g) => g.lag === 0) || it.primaryGap;
-        if (state.win === 'D1') return it.gaps20.find((g) => g.lag === 1) || it.primaryGap;
-        if (state.win === 'D2') return it.gaps20.find((g) => g.lag === 2) || it.primaryGap;
         return it.primaryGap;
       }
 
       function filterAndSortStocks() {
-        const base = getBaseUniverse();
         const q = state.search.trim().toLowerCase();
+        let base = [];
+        let histMetaMap = null;
+
+        if (state.navTab === 'board') {
+          base = state.gapBoardStocks;
+        } else if (state.navTab === 'top5') {
+          base = state.top5Codes.map((c) => state.byCode.get(c)).filter(Boolean);
+        } else if (state.navTab === 'fav') {
+          base = state.allStocks.filter((it) => favSet.has(it.thscode));
+        } else if (isHistTab(state.navTab)) {
+          const hw = state.histByKey.get(state.navTab);
+          if (hw) {
+            histMetaMap = hw.byCode;
+            base = Array.from(hw.byCode.keys()).map((c) => state.byCode.get(c)).filter(Boolean);
+          }
+        }
 
         let list = base.filter((it) => {
-          if (state.exactLag !== null) {
-            if (!it.gaps20.some((g) => g.lag === state.exactLag)) return false;
-          } else {
-            if (state.win === 'TOP20' && it.pickRank === null) return false;
-            const lags = it.gaps20.map((g) => g.lag);
-            if (state.win === 'D0' && !lags.includes(0)) return false;
-            if (state.win === 'D1' && !lags.includes(1)) return false;
-            if (state.win === 'D2' && !lags.includes(2)) return false;
-            if (state.win === 'W5' && !lags.some((l) => l <= 4)) return false;
-            if (state.win === 'W10' && !lags.some((l) => l <= 9)) return false;
+          if (state.navTab === 'board') {
+            if (state.exactLag !== null) {
+              if (!it.gaps20.some((g) => g.lag === state.exactLag)) return false;
+            } else {
+              const lags = it.gaps20.map((g) => g.lag);
+              if (state.win === 'D0' && !lags.includes(0)) return false;
+              if (state.win === 'D1' && !lags.includes(1)) return false;
+              if (state.win === 'D2' && !lags.includes(2)) return false;
+              if (state.win === 'W5' && !lags.some((l) => l <= 4)) return false;
+              if (state.win === 'W10' && !lags.some((l) => l <= 9)) return false;
+            }
           }
           if (state.sector !== 'ALL' && it.sectorCode !== state.sector) return false;
           if (state.strongOnly && it.deltaRsi <= 0) return false;
           if (state.hasCatalystOnly && !it.hasCatalyst) return false;
           const dg = displayGapFor(it);
-          if (state.minGapPct > 0 && dg.remainPct < state.minGapPct) return false;
+          if (state.minGapPct > 0 && (!dg || dg.remainPct < state.minGapPct)) return false;
           if (q) {
             const hay = (
               it.thscode + ' ' + it.name + ' ' + it.sectorName + ' ' +
@@ -1016,30 +1133,56 @@
 
         const dir = state.sortDir === 'asc' ? 1 : -1;
         list.sort((a, b) => {
+          if (histMetaMap) {
+            const ha = histMetaMap.get(a.thscode) || {};
+            const hb = histMetaMap.get(b.thscode) || {};
+            switch (state.sortKey) {
+              case 'name':
+                return dir * a.name.localeCompare(b.name, 'zh-CN');
+              case 'maxSurgePct':
+                return dir * ((ha.maxSurgePct || 0) - (hb.maxSurgePct || 0));
+              case 'cumRetPct':
+                return dir * ((ha.cumRetPct || 0) - (hb.cumRetPct || 0));
+              case 'chgPct':
+                return dir * (a.chgPct - b.chgPct);
+              case 'histRank':
+              default:
+                return (state.sortDir === 'asc' ? -1 : 1) * ((ha.rank || 99) - (hb.rank || 99));
+            }
+          }
+
           const ga = displayGapFor(a);
           const gb = displayGapFor(b);
+          const scoreA = state.navTab === 'top5' ? a.closeBuyScore : a.totalScore;
+          const scoreB = state.navTab === 'top5' ? b.closeBuyScore : b.totalScore;
+
           switch (state.sortKey) {
             case 'name':
               return dir * a.name.localeCompare(b.name, 'zh-CN');
             case 'totalScore':
-              if (state.sortDir === 'desc' && (a.pickRank !== null || b.pickRank !== null)) {
+              if (state.navTab === 'top5' && state.sortDir === 'desc') {
+                return (a.top5Rank || 99) - (b.top5Rank || 99);
+              }
+              if (state.navTab === 'fav' && state.sortDir === 'desc' && (a.pickRank !== null || b.pickRank !== null)) {
                 if (a.pickRank !== null && b.pickRank !== null) return a.pickRank - b.pickRank;
                 if (a.pickRank !== null) return -1;
                 if (b.pickRank !== null) return 1;
               }
-              return dir * (a.totalScore - b.totalScore) || (gb.remainPct - ga.remainPct);
+              return dir * (scoreA - scoreB);
             case 'chgPct':
-              return dir * (a.chgPct - b.chgPct) || (b.totalScore - a.totalScore);
+              return dir * (a.chgPct - b.chgPct) || (scoreB - scoreA);
             case 'remainPct':
-              return dir * (ga.remainPct - gb.remainPct) || (b.totalScore - a.totalScore);
+              return dir * ((ga ? ga.remainPct : 0) - (gb ? gb.remainPct : 0)) || (scoreB - scoreA);
             case 'stockRsi':
               return dir * (a.stockRsi - b.stockRsi);
             case 'deltaRsi':
               return dir * (a.deltaRsi - b.deltaRsi);
             case 'gapDate':
             default:
-              if (ga.lag !== gb.lag) return dir * (gb.lag - ga.lag);
-              return b.totalScore - a.totalScore;
+              if ((ga ? ga.lag : 99) !== (gb ? gb.lag : 99)) {
+                return dir * ((gb ? gb.lag : 99) - (ga ? ga.lag : 99));
+              }
+              return scoreB - scoreA;
           }
         });
 
@@ -1053,11 +1196,53 @@
         }
       }
 
+      function bindSortHeaders() {
+        document.querySelectorAll('#stock-thead th[data-sort]').forEach((th) => {
+          th.addEventListener('click', () => {
+            const key = th.getAttribute('data-sort');
+            if (state.sortKey === key) {
+              state.sortDir = state.sortDir === 'desc' ? 'asc' : 'desc';
+            } else {
+              state.sortKey = key;
+              state.sortDir = key === 'name' ? 'asc' : 'desc';
+            }
+            state.page = 1;
+            refreshView();
+          });
+        });
+      }
+
       function renderTable() {
         const list = state.filtered;
+        const isHist = isHistTab(state.navTab);
+        const hw = isHist ? state.histByKey.get(state.navTab) : null;
         document.getElementById('table-count-badge').textContent = String(list.length);
 
-        document.querySelectorAll('th[data-sort]').forEach((th) => {
+        const thead = document.getElementById('stock-thead');
+        if (isHist) {
+          thead.innerHTML =
+            '<tr class="text-[#94a3b8] border-b border-[#eef2f6] select-none">' +
+              '<th data-sort="histRank" class="py-2 pl-2 sm:pl-2.5 pr-1 text-left font-medium cursor-pointer hover:text-[#334155] whitespace-nowrap">入选排名/股票 <span class="sort-ind">⇅</span></th>' +
+              '<th data-sort="maxSurgePct" class="py-2 px-1 text-right font-medium cursor-pointer hover:text-[#334155] whitespace-nowrap" title="自入选日收盘价至今的最高冲高涨幅">入选后最高 <span class="sort-ind">⇅</span></th>' +
+              '<th data-sort="cumRetPct" class="py-2 px-1 text-right font-medium cursor-pointer hover:text-[#334155] whitespace-nowrap" title="自入选日收盘价至今日收盘累计涨跌">入选至今 <span class="sort-ind">⇅</span></th>' +
+              '<th data-sort="chgPct" class="py-2 px-1 text-right font-medium cursor-pointer hover:text-[#334155] whitespace-nowrap">今日涨跌 <span class="sort-ind">⇅</span></th>' +
+              '<th class="py-2 pl-1 pr-2 sm:pr-2.5 text-right font-medium whitespace-nowrap">入选→现价</th>' +
+            '</tr>';
+        } else {
+          const scoreLbl = state.navTab === 'top5' ? '次日分' : '爆发分';
+          thead.innerHTML =
+            '<tr class="text-[#94a3b8] border-b border-[#eef2f6] select-none">' +
+              '<th data-sort="name" class="py-2 pl-2 sm:pl-2.5 pr-1 text-left font-medium cursor-pointer hover:text-[#334155] whitespace-nowrap">股票/催化 <span class="sort-ind">⇅</span></th>' +
+              '<th data-sort="totalScore" class="py-2 px-1 text-right font-medium cursor-pointer hover:text-[#334155] whitespace-nowrap">' + scoreLbl + ' <span class="sort-ind">⇅</span></th>' +
+              '<th data-sort="chgPct" class="py-2 px-1 text-right font-medium cursor-pointer hover:text-[#334155] whitespace-nowrap">涨跌 <span class="sort-ind">⇅</span></th>' +
+              '<th data-sort="gapDate" class="py-2 px-1 text-center font-medium cursor-pointer hover:text-[#334155] whitespace-nowrap">缺口日 <span class="sort-ind">⇅</span></th>' +
+              '<th data-sort="remainPct" class="py-2 px-1 text-right font-medium cursor-pointer hover:text-[#334155] whitespace-nowrap">剩余 <span class="sort-ind">⇅</span></th>' +
+              '<th data-sort="stockRsi" class="col-rsi-wide py-2 px-1 text-right font-medium cursor-pointer hover:text-[#334155] whitespace-nowrap">RSI <span class="sort-ind">⇅</span></th>' +
+              '<th data-sort="deltaRsi" class="py-2 pl-1 pr-2 sm:pr-2.5 text-right font-medium cursor-pointer hover:text-[#334155] whitespace-nowrap">较行业 <span class="sort-ind">⇅</span></th>' +
+            '</tr>';
+        }
+
+        document.querySelectorAll('#stock-thead th[data-sort]').forEach((th) => {
           const key = th.getAttribute('data-sort');
           const ind = th.querySelector('.sort-ind');
           if (key === state.sortKey) {
@@ -1068,19 +1253,14 @@
             ind.textContent = '⇅';
           }
         });
+        bindSortHeaders();
 
         document.querySelectorAll('.win-pill').forEach((btn) => {
           const w = btn.getAttribute('data-win');
           const active = state.exactLag === null && w === state.win;
-          if (w === 'TOP20') {
-            btn.className =
-              'win-pill px-2 py-1 rounded-md transition-colors ' +
-              (active ? 'bg-[#fef3c7] text-[#b45309] font-semibold border border-[#fcd34d]' : 'text-[#b45309] hover:bg-[#fef3c7]/60 font-medium');
-          } else {
-            btn.className =
-              'win-pill px-2 py-1 rounded-md transition-colors ' +
-              (active ? 'bg-[#eff6ff] text-[#2563eb] font-semibold' : 'text-[#64748b] hover:bg-[#f1f5f9]');
-          }
+          btn.className =
+            'win-pill px-2 py-1 rounded-md transition-colors ' +
+            (active ? 'bg-[#eff6ff] text-[#2563eb] font-semibold' : 'text-[#64748b] hover:bg-[#f1f5f9]');
         });
 
         const tbody = document.getElementById('stock-tbody');
@@ -1088,7 +1268,7 @@
 
         if (!list.length) {
           tbody.innerHTML =
-            '<tr><td colspan="7" class="py-10 text-center text-xs text-[#94a3b8]">暂无符合筛选条件的未回补缺口股票</td></tr>';
+            '<tr><td colspan="7" class="py-10 text-center text-xs text-[#94a3b8]">暂无符合筛选条件的股票</td></tr>';
           document.getElementById('page-range-info').textContent = '0–0 / 0 只';
           document.getElementById('page-num-info').textContent = '1 / 1';
           document.getElementById('btn-page-prev').disabled = true;
@@ -1110,64 +1290,106 @@
         slice.forEach((it) => {
           const isSel = it.thscode === state.selectedCode;
           const isFav = favSet.has(it.thscode);
-          const dg = displayGapFor(it);
           const chgCol = it.chgPct >= 0 ? '#e11d48' : '#16a34a';
-          const dCol = it.deltaRsi >= 0 ? '#e11d48' : '#16a34a';
-
-          const rankBadge = it.pickRank !== null
-            ? '<span class="ml-1 px-1 py-0.2 text-[10px] font-semibold rounded ' +
-              (it.pickRank <= 3 ? 'bg-[#fef3c7] text-[#b45309]' : 'bg-[#eff6ff] text-[#2563eb]') +
-              '">#' + it.pickRank + '</span>'
-            : '';
-
-          const hotTag = it.tags.find((t) => t.startsWith('🔥') || t.includes('机构净买') || t.includes('飙升榜'));
-          const subTag = hotTag ? hotTag.slice(0, 6) : it.sectorName.slice(0, 4);
-          const subCol = hotTag ? '#b45309' : '#94a3b8';
-
-          const scoreCol = it.totalScore >= 72 ? '#2563eb' : (it.totalScore >= 60 ? '#0f172a' : '#64748b');
 
           const tr = document.createElement('tr');
           tr.className =
             'cursor-pointer transition-colors ' +
             (isSel ? 'bg-[#eff6ff]/75' : 'hover:bg-[#f8fafc] active:bg-[#f1f5f9]');
           if (isSel) {
-            tr.style.boxShadow = 'inset 3px 0 0 #2563eb';
+            tr.style.boxShadow = 'inset 3px 0 0 ' + (state.navTab === 'top5' ? '#e11d48' : '#2563eb');
           }
 
-          tr.innerHTML =
-            '<td class="py-2 pl-2 sm:pl-2.5 pr-1 whitespace-nowrap">' +
-              '<div class="flex items-center gap-1 sm:gap-1.5">' +
-                '<button type="button" data-fav="' + it.thscode + '" class="text-sm leading-none p-0.5 ' +
-                  (isFav ? 'text-[#f59e0b]' : 'text-[#cbd5e1] hover:text-[#94a3b8]') + '">' +
-                  (isFav ? '★' : '☆') +
-                '</button>' +
-                '<div>' +
-                  '<div class="font-semibold text-[#0f172a] leading-snug flex items-center">' + it.name + rankBadge + '</div>' +
-                  '<div class="text-[10.5px] sm:text-[11px] font-mono leading-tight flex items-center gap-1">' +
-                    '<span class="text-[#94a3b8]">' + it.ticker + '</span>' +
-                    '<span class="font-sans" style="color:' + subCol + '">' + subTag + '</span>' +
+          if (isHist && hw) {
+            const hMeta = hw.byCode.get(it.thscode) || {};
+            const maxS = Number(hMeta.maxSurgePct || 0);
+            const cumR = Number(hMeta.cumRetPct || 0);
+            const maxCol = maxS >= 0 ? '#e11d48' : '#16a34a';
+            const cumCol = cumR >= 0 ? '#e11d48' : '#16a34a';
+            const pTag = (hMeta.pickTags && hMeta.pickTags[0]) ? String(hMeta.pickTags[0]).slice(0, 6) : it.sectorName.slice(0, 4);
+
+            tr.innerHTML =
+              '<td class="py-2 pl-2 sm:pl-2.5 pr-1 whitespace-nowrap">' +
+                '<div class="flex items-center gap-1.5">' +
+                  '<span class="px-1.5 py-0.2 text-[10.5px] font-mono font-bold rounded bg-[#eff6ff] text-[#2563eb]">#' + (hMeta.rank || '-') + '</span>' +
+                  '<div>' +
+                    '<div class="font-semibold text-[#0f172a] leading-snug">' + it.name + '</div>' +
+                    '<div class="text-[10.5px] font-mono leading-tight flex items-center gap-1">' +
+                      '<span class="text-[#94a3b8]">' + it.ticker + '</span>' +
+                      '<span class="font-sans text-[#b45309]">' + pTag + '</span>' +
+                    '</div>' +
                   '</div>' +
                 '</div>' +
-              '</div>' +
-            '</td>' +
-            '<td class="py-2 px-1 text-right font-mono tabular-nums font-bold whitespace-nowrap" style="color:' + scoreCol + '">' +
-              it.totalScore.toFixed(1) +
-            '</td>' +
-            '<td class="py-2 px-1 text-right font-mono tabular-nums font-medium whitespace-nowrap" style="color:' + chgCol + '">' +
-              (it.chgPct >= 0 ? '+' : '') + it.chgPct.toFixed(2) + '%' +
-            '</td>' +
-            '<td class="py-2 px-1 text-center font-mono tabular-nums text-[#2563eb] font-medium whitespace-nowrap">' +
-              dg.mmdd + (it.gaps20.length > 1 ? '<sup class="ml-0.5 text-[#94a3b8]">' + it.gaps20.length + '</sup>' : '') +
-            '</td>' +
-            '<td class="py-2 px-1 text-right font-mono tabular-nums font-semibold text-[#0f172a] whitespace-nowrap">' +
-              dg.remainPct.toFixed(2) + '%' +
-            '</td>' +
-            '<td class="col-rsi-wide py-2 px-1 text-right font-mono tabular-nums text-[#334155] whitespace-nowrap">' +
-              it.stockRsi.toFixed(1) +
-            '</td>' +
-            '<td class="py-2 pl-1 pr-2 sm:pr-2.5 text-right font-mono tabular-nums font-medium whitespace-nowrap" style="color:' + dCol + '">' +
-              (it.deltaRsi >= 0 ? '+' : '') + it.deltaRsi.toFixed(1) +
-            '</td>';
+              '</td>' +
+              '<td class="py-2 px-1 text-right font-mono tabular-nums font-bold whitespace-nowrap" style="color:' + maxCol + '">' +
+                (maxS >= 0 ? '+' : '') + maxS.toFixed(2) + '%' +
+              '</td>' +
+              '<td class="py-2 px-1 text-right font-mono tabular-nums font-semibold whitespace-nowrap" style="color:' + cumCol + '">' +
+                (cumR >= 0 ? '+' : '') + cumR.toFixed(2) + '%' +
+              '</td>' +
+              '<td class="py-2 px-1 text-right font-mono tabular-nums font-medium whitespace-nowrap" style="color:' + chgCol + '">' +
+                (it.chgPct >= 0 ? '+' : '') + it.chgPct.toFixed(2) + '%' +
+              '</td>' +
+              '<td class="py-2 pl-1 pr-2 sm:pr-2.5 text-right font-mono tabular-nums text-[#475569] whitespace-nowrap">' +
+                Number(hMeta.pickClose || 0).toFixed(2) + '→' + it.close.toFixed(2) +
+              '</td>';
+          } else {
+            const dg = displayGapFor(it);
+            const dCol = it.deltaRsi >= 0 ? '#e11d48' : '#16a34a';
+
+            let rankBadge = '';
+            if (state.navTab === 'top5' && it.top5Rank !== null) {
+              rankBadge = '<span class="ml-1 px-1 py-0.2 text-[10px] font-bold rounded bg-[#fff1f2] text-[#e11d48]">🔥#' + it.top5Rank + '</span>';
+            } else if (it.top5Rank !== null) {
+              rankBadge = '<span class="ml-1 px-1 py-0.2 text-[10px] font-bold rounded bg-[#fff1f2] text-[#e11d48]">精选#' + it.top5Rank + '</span>';
+            } else if (it.pickRank !== null) {
+              rankBadge = '<span class="ml-1 px-1 py-0.2 text-[10px] font-semibold rounded ' +
+                (it.pickRank <= 3 ? 'bg-[#fef3c7] text-[#b45309]' : 'bg-[#eff6ff] text-[#2563eb]') +
+                '">#' + it.pickRank + '</span>';
+            }
+
+            const hotTag = it.tags.find((t) => t.startsWith('🔥') || t.includes('反包') || t.includes('机构净买') || t.includes('飙升榜'));
+            const subTag = hotTag ? hotTag.slice(0, 6) : it.sectorName.slice(0, 4);
+            const subCol = hotTag ? '#b45309' : '#94a3b8';
+
+            const shownScore = state.navTab === 'top5' ? it.closeBuyScore : it.totalScore;
+            const scoreCol = state.navTab === 'top5' ? '#e11d48' : (shownScore >= 72 ? '#2563eb' : (shownScore >= 60 ? '#0f172a' : '#64748b'));
+
+            tr.innerHTML =
+              '<td class="py-2 pl-2 sm:pl-2.5 pr-1 whitespace-nowrap">' +
+                '<div class="flex items-center gap-1 sm:gap-1.5">' +
+                  '<button type="button" data-fav="' + it.thscode + '" class="text-sm leading-none p-0.5 ' +
+                    (isFav ? 'text-[#f59e0b]' : 'text-[#cbd5e1] hover:text-[#94a3b8]') + '">' +
+                    (isFav ? '★' : '☆') +
+                  '</button>' +
+                  '<div>' +
+                    '<div class="font-semibold text-[#0f172a] leading-snug flex items-center">' + it.name + rankBadge + '</div>' +
+                    '<div class="text-[10.5px] sm:text-[11px] font-mono leading-tight flex items-center gap-1">' +
+                      '<span class="text-[#94a3b8]">' + it.ticker + '</span>' +
+                      '<span class="font-sans" style="color:' + subCol + '">' + subTag + '</span>' +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+              '</td>' +
+              '<td class="py-2 px-1 text-right font-mono tabular-nums font-bold whitespace-nowrap" style="color:' + scoreCol + '">' +
+                shownScore.toFixed(1) +
+              '</td>' +
+              '<td class="py-2 px-1 text-right font-mono tabular-nums font-medium whitespace-nowrap" style="color:' + chgCol + '">' +
+                (it.chgPct >= 0 ? '+' : '') + it.chgPct.toFixed(2) + '%' +
+              '</td>' +
+              '<td class="py-2 px-1 text-center font-mono tabular-nums text-[#2563eb] font-medium whitespace-nowrap">' +
+                (dg ? (dg.mmdd + (it.gaps20.length > 1 ? '<sup class="ml-0.5 text-[#94a3b8]">' + it.gaps20.length + '</sup>' : '')) : '已补') +
+              '</td>' +
+              '<td class="py-2 px-1 text-right font-mono tabular-nums font-semibold text-[#0f172a] whitespace-nowrap">' +
+                (dg ? dg.remainPct.toFixed(2) + '%' : '--') +
+              '</td>' +
+              '<td class="col-rsi-wide py-2 px-1 text-right font-mono tabular-nums text-[#334155] whitespace-nowrap">' +
+                it.stockRsi.toFixed(1) +
+              '</td>' +
+              '<td class="py-2 pl-1 pr-2 sm:pr-2.5 text-right font-mono tabular-nums font-medium whitespace-nowrap" style="color:' + dCol + '">' +
+                (it.deltaRsi >= 0 ? '+' : '') + it.deltaRsi.toFixed(1) +
+              '</td>';
+          }
 
           tr.addEventListener('click', (ev) => {
             const favBtn = ev.target.closest('[data-fav]');
@@ -1179,7 +1401,7 @@
             }
             state.selectedCode = it.thscode;
             const targetGap = displayGapFor(it);
-            const gIdx = it.gaps20.indexOf(targetGap);
+            const gIdx = targetGap ? it.gaps20.indexOf(targetGap) : 0;
             state.selectedGapIdx = gIdx >= 0 ? gIdx : 0;
             state.hoverGlobalIdx = null;
             renderTable();
@@ -1197,7 +1419,6 @@
         const it = state.byCode.get(state.selectedCode);
         if (!it) return;
 
-        // Update mobile index indicator (e.g. 第 1 / 20 只)
         const posEl = document.getElementById('mobile-pos-indicator');
         if (posEl) {
           const curIdx = state.filtered.findIndex((x) => x.thscode === it.thscode);
@@ -1211,9 +1432,17 @@
         document.getElementById('det-code').textContent = it.thscode;
         document.getElementById('det-sector').textContent = it.sectorName;
 
+        const top5Badge = document.getElementById('det-top5-badge');
+        if (it.top5Rank !== null) {
+          top5Badge.textContent = '🔥 收盘精选 #' + it.top5Rank;
+          top5Badge.classList.remove('hidden');
+        } else {
+          top5Badge.classList.add('hidden');
+        }
+
         const pickBadge = document.getElementById('det-pick-badge');
         if (it.pickRank !== null) {
-          pickBadge.textContent = '★ 起爆精选 #' + it.pickRank;
+          pickBadge.textContent = '★ 每日自选 #' + it.pickRank;
           pickBadge.classList.remove('hidden');
         } else {
           pickBadge.classList.add('hidden');
@@ -1221,7 +1450,7 @@
 
         const setupEl = document.getElementById('det-setup-badge');
         setupEl.textContent = it.setupLabel;
-        if (it.setupLabel.includes('共振') || it.setupLabel.includes('抢筹') || it.setupLabel.includes('强催化')) {
+        if (it.setupLabel.includes('反包') || it.setupLabel.includes('共振') || it.setupLabel.includes('抢筹') || it.setupLabel.includes('强催化')) {
           setupEl.className = 'px-1.5 sm:px-2 py-0.5 text-xs rounded bg-[#eff6ff] border border-[#bfdbfe] text-[#1d4ed8] font-semibold';
         } else {
           setupEl.className = 'px-1.5 sm:px-2 py-0.5 text-xs rounded bg-[#f1f5f9] text-[#475569] font-medium';
@@ -1241,14 +1470,36 @@
         chgEl.textContent = (it.chgPct >= 0 ? '+' : '') + it.chgPct.toFixed(2) + '%';
         chgEl.style.color = pCol;
 
-        document.getElementById('det-total-score').textContent = it.totalScore.toFixed(1) + ' 分';
+        // Historical Pick Tracking Strip
+        const histStrip = document.getElementById('det-hist-strip');
+        if (isHistTab(state.navTab)) {
+          const hw = state.histByKey.get(state.navTab);
+          const hMeta = hw && hw.byCode.get(it.thscode);
+          if (hMeta) {
+            const ms = Number(hMeta.maxSurgePct || 0);
+            const cr = Number(hMeta.cumRetPct || 0);
+            histStrip.innerHTML =
+              '<span>📅 <strong>' + hw.label + ' (' + hMeta.pickDate + ') 第 #' + hMeta.rank + ' 名</strong> · 入选收盘价 <strong>' + Number(hMeta.pickClose).toFixed(2) + '</strong></span>' +
+              '<span class="font-mono">最高冲高 <strong style="color:' + (ms >= 0 ? '#e11d48' : '#16a34a') + '">' + (ms >= 0 ? '+' : '') + ms.toFixed(2) + '%</strong> · 入选至今 <strong style="color:' + (cr >= 0 ? '#e11d48' : '#16a34a') + '">' + (cr >= 0 ? '+' : '') + cr.toFixed(2) + '%</strong></span>';
+            histStrip.classList.remove('hidden');
+          } else {
+            histStrip.classList.add('hidden');
+          }
+        } else {
+          histStrip.classList.add('hidden');
+        }
+
+        const isTop5View = state.navTab === 'top5' || it.top5Rank !== null;
+        document.getElementById('det-score-title').textContent = isTop5View ? '收盘次日看涨分' : '起爆爆发分';
+        const dispScore = state.navTab === 'top5' ? it.closeBuyScore : it.totalScore;
+        document.getElementById('det-total-score').textContent = dispScore.toFixed(1) + ' 分';
         document.getElementById('det-sub-scores').textContent =
           '技术 ' + it.techScore.toFixed(1) + '/42 · 催化 ' + it.catalystScore.toFixed(1) + '/33 · 基本面 ' + it.fundScore.toFixed(1) + '/25';
 
         const tagsWrap = document.getElementById('det-tags-wrap');
         tagsWrap.innerHTML = '';
         (it.tags || []).forEach((tg) => {
-          const isHot = tg.startsWith('🔥') || tg.includes('净买') || tg.includes('榜#');
+          const isHot = tg.startsWith('🔥') || tg.includes('反包') || tg.includes('净买') || tg.includes('榜#');
           const sp = document.createElement('span');
           sp.className = isHot
             ? 'px-1.5 py-0.5 rounded bg-[#fffbeb] border border-[#fde68a] text-[#b45309] font-semibold whitespace-nowrap'
@@ -1256,6 +1507,14 @@
           sp.textContent = tg;
           tagsWrap.appendChild(sp);
         });
+
+        const cbBox = document.getElementById('det-closebuy-box');
+        if ((state.navTab === 'top5' || it.top5Rank !== null) && it.closeBuyReason) {
+          cbBox.textContent = '🎯 收盘买入·次日看涨逻辑：' + it.closeBuyReason;
+          cbBox.classList.remove('hidden');
+        } else {
+          cbBox.classList.add('hidden');
+        }
 
         const catBox = document.getElementById('det-catalyst-box');
         if (it.catalystSummary) {
@@ -1267,7 +1526,7 @@
 
         const riskBox = document.getElementById('det-risk-box');
         if (it.riskFlags && it.riskFlags.length > 0) {
-          riskBox.textContent = '⚠️ 短线排雷警示：' + it.riskFlags.join(' · ') + '（已自动移出每日起爆推荐池）';
+          riskBox.textContent = '⚠️ 短线排雷警示：' + it.riskFlags.join(' · ') + '（已自动移出精选与每日推荐池）';
           riskBox.classList.remove('hidden');
         } else {
           riskBox.classList.add('hidden');
@@ -1308,17 +1567,26 @@
         const gmTxt = f.grossMargin !== null && f.grossMargin !== undefined ? f.grossMargin.toFixed(1) + '%' : '--';
         document.getElementById('fund-vr-gm').textContent = vrTxt + ' / ' + gmTxt;
 
-        if (state.selectedGapIdx >= it.gaps20.length) state.selectedGapIdx = 0;
         const selGap = document.getElementById('select-active-gap');
         selGap.innerHTML = '';
-        it.gaps20.forEach((g, idx) => {
+        if (it.gaps20.length > 0) {
+          if (state.selectedGapIdx >= it.gaps20.length) state.selectedGapIdx = 0;
+          it.gaps20.forEach((g, idx) => {
+            const opt = document.createElement('option');
+            opt.value = String(idx);
+            opt.textContent =
+              g.mmdd + ' 缺口' + (it.gaps20.length > 1 ? ' · ' + (idx + 1) + '/' + it.gaps20.length : '');
+            selGap.appendChild(opt);
+          });
+          selGap.value = String(state.selectedGapIdx);
+          selGap.disabled = false;
+        } else {
           const opt = document.createElement('option');
-          opt.value = String(idx);
-          opt.textContent =
-            g.mmdd + ' 缺口' + (it.gaps20.length > 1 ? ' · ' + (idx + 1) + '/' + it.gaps20.length : '');
+          opt.value = '0';
+          opt.textContent = '前期缺口已回补';
           selGap.appendChild(opt);
-        });
-        selGap.value = String(state.selectedGapIdx);
+          selGap.disabled = true;
+        }
 
         updateGapBanner(it);
         updateLiveBarHeader(it, state.hoverGlobalIdx !== null ? state.hoverGlobalIdx : it.bars.length - 1);
@@ -1327,9 +1595,17 @@
 
       function updateGapBanner(it) {
         const g = it.gaps20[state.selectedGapIdx] || it.primaryGap;
+        const rBar = document.getElementById('gap-retain-bar');
+        if (!g) {
+          document.getElementById('gap-orig-range').textContent = '--';
+          if (rBar) rBar.style.width = '0%';
+          document.getElementById('gap-touch-status').textContent = '历史自选跟踪（前期缺口已完全回补）';
+          document.getElementById('gap-remain-pct').textContent = '0.00%';
+          document.getElementById('footer-gap-span').textContent = '前期缺口已回补';
+          return;
+        }
         document.getElementById('gap-orig-range').textContent =
           g.bottom.toFixed(2) + ' – ' + g.origTop.toFixed(2);
-        const rBar = document.getElementById('gap-retain-bar');
         if (rBar) rBar.style.width = Math.max(10, Math.round(g.retainRatio * 100)) + '%';
         document.getElementById('gap-touch-status').textContent =
           g.touched ? '回踩未补 (' + g.bottom.toFixed(2) + '–' + g.remainTop.toFixed(2) + ')' : '尚未回补';
@@ -1399,7 +1675,6 @@
         const padR = isMobile ? 46 : 52;
         const plotW = W - padL - padR;
 
-        // Responsive 3-pane vertical geometry
         const kTop = 8, kBot = isMobile ? 210 : 254, kH = kBot - kTop;
         const vTop = isMobile ? 236 : 282, vBot = isMobile ? 286 : 342, vH = vBot - vTop;
         const rTop = isMobile ? 314 : 372, rBot = isMobile ? 360 : 432, rH = rBot - rTop;
@@ -1436,7 +1711,7 @@
 
         const span = Math.max(0.02, pMax - pMin);
         pMin -= span * 0.08;
-        pMax += span * 0.09;
+        pMax += span * 0.11;
         const yPrice = (p) => kBot - ((p - pMin) / (pMax - pMin)) * kH;
 
         ctx.font = (isMobile ? '10px' : '11px') + ' ui-monospace, SFMono-Regular, Menlo, monospace';
@@ -1557,6 +1832,45 @@
         drawMA(it.ma5, '#eab308');
         drawMA(it.ma10, '#3b82f6');
         drawMA(it.ma20, '#8b5cf6');
+
+        // Historical Pick Date Marker Pin ("MM/DD 入选") on K-Line when viewing 昨日~5日自选
+        if (isHistTab(state.navTab)) {
+          const hw = state.histByKey.get(state.navTab);
+          const hMeta = hw && hw.byCode.get(it.thscode);
+          if (hMeta && hMeta.pickDate) {
+            const pGi = it.bars.findIndex((b) => b.date === hMeta.pickDate);
+            if (pGi >= 0 && globalToLocal.has(pGi)) {
+              const pLi = globalToLocal.get(pGi);
+              const px = xOfLocal(pLi);
+              const py = yPrice(it.bars[pGi].h);
+              const pinTxt = hMeta.pickDate.slice(5).replace('-', '/') + ' 入选';
+              ctx.font = '600 10.5px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+              const pw = ctx.measureText(pinTxt).width + 10;
+              const ph = 18;
+              const bx = Math.max(padL + 2, Math.min(padL + plotW - pw - 2, px - pw / 2));
+              const by = Math.max(kTop + 2, py - ph - 7);
+
+              ctx.strokeStyle = '#2563eb';
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.moveTo(px, Math.max(by + ph, py - 2));
+              ctx.lineTo(px, by + ph);
+              ctx.stroke();
+
+              ctx.fillStyle = '#eff6ff';
+              ctx.strokeStyle = '#60a5fa';
+              ctx.lineWidth = 1;
+              ctx.beginPath();
+              ctx.roundRect(bx, by, pw, ph, 4);
+              ctx.fill();
+              ctx.stroke();
+
+              ctx.fillStyle = '#1d4ed8';
+              ctx.textAlign = 'left';
+              ctx.fillText(pinTxt, bx + 5, by + 13);
+            }
+          }
+        }
 
         // Highest & Lowest Price Callouts
         ctx.font = (isMobile ? '10px' : '11px') + ' ui-monospace, SFMono-Regular, Menlo, monospace';
@@ -1766,20 +2080,21 @@
       function switchNavTab(tab) {
         state.navTab = tab;
         state.page = 1;
-        if (tab === 'fav') {
+        if (isHistTab(tab)) {
+          state.sortKey = 'histRank';
+          state.sortDir = 'desc';
+        } else if (tab === 'top5' || tab === 'fav') {
           state.sortKey = 'totalScore';
           state.sortDir = 'desc';
-          state.exactLag = null;
-          state.win = 'ALL_20';
-          document.getElementById('nav-tab-fav').className =
-            'h-full inline-flex items-center gap-1 border-b-2 border-[#2563eb] text-[#2563eb] font-semibold px-0.5 transition-colors whitespace-nowrap';
-          document.getElementById('nav-tab-board').className =
-            'h-full inline-flex items-center border-b-2 border-transparent text-[#64748b] hover:text-[#0f172a] px-0.5 transition-colors whitespace-nowrap';
         } else {
-          document.getElementById('nav-tab-board').className =
-            'h-full inline-flex items-center border-b-2 border-[#2563eb] text-[#2563eb] font-semibold px-0.5 transition-colors whitespace-nowrap';
-          document.getElementById('nav-tab-fav').className =
-            'h-full inline-flex items-center gap-1 border-b-2 border-transparent text-[#64748b] hover:text-[#0f172a] px-0.5 transition-colors whitespace-nowrap';
+          if (state.sortKey === 'histRank' || state.sortKey === 'maxSurgePct' || state.sortKey === 'cumRetPct') {
+            state.sortKey = 'totalScore';
+            state.sortDir = 'desc';
+          }
+        }
+        const activeBtn = document.querySelector('.main-nav-tab[data-tab="' + tab + '"]');
+        if (activeBtn && activeBtn.scrollIntoView) {
+          activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
         }
         refreshView();
       }
@@ -1814,8 +2129,9 @@
       }
 
       function bindEvents() {
-        document.getElementById('nav-tab-board').addEventListener('click', () => switchNavTab('board'));
-        document.getElementById('nav-tab-fav').addEventListener('click', () => switchNavTab('fav'));
+        document.querySelectorAll('.main-nav-tab').forEach((btn) => {
+          btn.addEventListener('click', () => switchNavTab(btn.getAttribute('data-tab')));
+        });
 
         document.getElementById('btn-manual-refresh').addEventListener('click', () => pollLatestPayload(true));
 
@@ -1824,7 +2140,6 @@
           refreshView();
         });
 
-        // Mobile list height toggle
         const mListBtn = document.getElementById('btn-mobile-list-height');
         if (mListBtn) {
           mListBtn.addEventListener('click', () => {
@@ -1835,13 +2150,12 @@
               mListBtn.textContent = '收起列表 ▴';
             } else {
               box.classList.remove('mobile-list-tall');
-              mListBtn.textContent = '展开列表 ▾';
+              mListBtn.textContent = '展开全部 ▾';
             }
           });
         }
 
         document.getElementById('kpi-box-total').addEventListener('click', () => {
-          state.navTab = 'board';
           state.exactLag = null;
           state.win = 'ALL_20';
           state.strongOnly = false;
@@ -1852,18 +2166,16 @@
         });
         document.getElementById('kpi-box-today').addEventListener('click', () => {
           state.exactLag = null;
-          state.win = state.win === 'D0' ? 'ALL_20' : 'D0';
-          state.page = 1;
-          refreshView();
+          state.win = (state.navTab === 'board' && state.win === 'D0') ? 'ALL_20' : 'D0';
+          switchNavTab('board');
         });
         document.getElementById('kpi-box-strong').addEventListener('click', () => {
           state.strongOnly = !state.strongOnly;
           document.getElementById('chk-strong-rsi').checked = state.strongOnly;
-          state.page = 1;
-          refreshView();
+          switchNavTab('board');
         });
-        document.getElementById('kpi-box-top20').addEventListener('click', () => {
-          switchNavTab('fav');
+        document.getElementById('kpi-box-top5').addEventListener('click', () => {
+          switchNavTab('top5');
         });
 
         document.getElementById('btn-reset-day').addEventListener('click', () => {
@@ -1927,24 +2239,6 @@
           btn.addEventListener('click', () => {
             state.exactLag = null;
             state.win = btn.getAttribute('data-win');
-            if (state.win === 'TOP20') {
-              state.sortKey = 'totalScore';
-              state.sortDir = 'desc';
-            }
-            state.page = 1;
-            refreshView();
-          });
-        });
-
-        document.querySelectorAll('th[data-sort]').forEach((th) => {
-          th.addEventListener('click', () => {
-            const key = th.getAttribute('data-sort');
-            if (state.sortKey === key) {
-              state.sortDir = state.sortDir === 'desc' ? 'asc' : 'desc';
-            } else {
-              state.sortKey = key;
-              state.sortDir = key === 'name' ? 'asc' : 'desc';
-            }
             state.page = 1;
             refreshView();
           });
