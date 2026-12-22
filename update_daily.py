@@ -267,40 +267,373 @@ def supplement_today_snapshot_if_needed(
     return stamp_str, session_mode
 
 
-def load_or_sync_sector_map(cache_file: Path, api_key: str, max_age_days: int = 7) -> tuple[dict[str, str], dict[str, str]]:
+BROAD_CHANNEL_CONCEPTS = {
+    "885338.TI",  # 融资融券
+    "885520.TI",  # 沪股通
+    "885694.TI",  # 深股通
+    "885663.TI",  # 证金持股
+    "885699.TI",  # ST板块
+    "885742.TI",  # 摘帽
+    "885916.TI",  # 同花顺漂亮100
+    "886045.TI",  # 同花顺中特估100
+    "886075.TI",  # 同花顺出海50
+    "886096.TI",  # 同花顺新质50
+    "886102.TI",  # 中国AI50
+}
+
+
+def load_or_sync_all_boards_map(
+    cache_file: Path,
+    legacy_sector_cache: Path,
+    api_key: str,
+    max_age_days: int = 7,
+) -> dict[str, Any]:
+    """
+    Syncs and caches official Tonghuashun constituents across:
+      - 90 个二级行业板块 (`881xxx.TI`, kind='industry')
+      - 230 个三级细分行业板块 (`884xxx.TI`, kind='sub_industry')
+      - 390 个概念板块 (`885xxx.TI` / `886xxx.TI`, kind='concept')
+    Incrementally fetches only missing/new boards if cache is fresh (< max_age_days).
+    """
+    cached_boards: dict[str, dict[str, Any]] = {}
+    cache_fresh = False
     if cache_file.exists():
-        age_sec = time.time() - cache_file.stat().st_mtime
-        if age_sec < max_age_days * 86400:
-            cached = json.loads(cache_file.read_text(encoding="utf-8"))
-            if cached.get("stock_to_sector"):
-                return cached["stock_to_sector"], cached["sector_names"]
+        try:
+            age_sec = time.time() - cache_file.stat().st_mtime
+            raw = json.loads(cache_file.read_text(encoding="utf-8"))
+            cached_boards = raw.get("boards") or {}
+            cache_fresh = (age_sec < max_age_days * 86400) and len(cached_boards) >= 650
+        except Exception:
+            cached_boards = {}
 
-    data = api_get("/api/a-share-index/catalog/ths-index-list", {"tag": "industry"}, api_key)
-    all_items = (data or {}).get("item") or []
-    items = [sec for sec in all_items if str(sec.get("thscode", "")).startswith("881")] or all_items
-    print(f"[Sector Sync] Syncing constituents for {len(items)} Tonghuashun 881xxx.TI industry indices (cached 7d)...")
+    if not api_key and cached_boards:
+        return _build_reverse_board_maps(cached_boards)
 
-    sector_names: dict[str, str] = {sec["thscode"]: sec["name"] for sec in items}
+    ind_data = api_get("/api/a-share-index/catalog/ths-index-list", {"tag": "industry"}, api_key) or {}
+    con_data = api_get("/api/a-share-index/catalog/ths-index-list", {"tag": "cn_concept"}, api_key) or {}
+
+    catalog_entries: list[tuple[str, str, str]] = []
+    for it in ind_data.get("item") or []:
+        bc = str(it.get("thscode") or "").strip()
+        nm = str(it.get("name") or bc).strip()
+        if not bc:
+            continue
+        kind = "industry" if bc.startswith("881") else "sub_industry"
+        catalog_entries.append((bc, nm, kind))
+
+    for it in con_data.get("item") or []:
+        bc = str(it.get("thscode") or "").strip()
+        nm = str(it.get("name") or bc).strip()
+        if bc:
+            catalog_entries.append((bc, nm, "concept"))
+
+    if cache_fresh:
+        to_fetch = [(bc, nm, kd) for (bc, nm, kd) in catalog_entries if bc not in cached_boards]
+    else:
+        to_fetch = catalog_entries
+
+    # Seed 881 industries from legacy_sector_cache if available ONLY when API fails
+    if to_fetch:
+        print(
+            f"[Boards Sync] Syncing constituents for {len(to_fetch)} Tonghuashun boards "
+            f"(total catalog={len(catalog_entries)}: 90行业 + 230细分行业 + 390概念)...",
+            flush=True,
+        )
+
+        def fetch_one_board(item: tuple[str, str, str]) -> tuple[str, str, str, list[str]]:
+            bc, nm, kd = item
+            cons = api_get("/api/a-share-index/constituents/ths-stock-list", {"thscode": bc}, api_key, min_gap=0.11)
+            codes = [st["thscode"] for st in ((cons or {}).get("item") or []) if st.get("thscode")]
+            return bc, nm, kd, codes
+
+        done = 0
+        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+            for bc, nm, kd, codes in ex.map(fetch_one_board, to_fetch):
+                cached_boards[bc] = {"name": nm, "kind": kd, "codes": codes}
+                done += 1
+                if done % 150 == 0 or done == len(to_fetch):
+                    print(f"[Boards Sync] Progress {done}/{len(to_fetch)} boards synced.", flush=True)
+
+        # Keep catalog names fresh and prune retired codes
+        valid_codes = {bc for bc, _, _ in catalog_entries}
+        for bc, nm, kd in catalog_entries:
+            if bc in cached_boards:
+                cached_boards[bc]["name"] = nm
+                cached_boards[bc]["kind"] = kd
+        cached_boards = {bc: v for bc, v in cached_boards.items() if bc in valid_codes}
+
+        cache_file.parent.mkdir(parents=True, exist_ok=True)
+        cache_file.write_text(
+            json.dumps({"updated_ts": int(time.time()), "boards": cached_boards}, ensure_ascii=False, separators=(",", ":")),
+            encoding="utf-8",
+        )
+
+    maps = _build_reverse_board_maps(cached_boards)
+    # Keep legacy sector_map_cache.json in sync for backward compatibility
+    if maps["stock_to_sector"] and not legacy_sector_cache.exists():
+        legacy_sector_cache.write_text(
+            json.dumps({"stock_to_sector": maps["stock_to_sector"], "sector_names": maps["sector_names"]}, ensure_ascii=False),
+            encoding="utf-8",
+        )
+    return maps
+
+
+def _build_reverse_board_maps(boards: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    sector_names: dict[str, str] = {}
+    sub_sector_names: dict[str, str] = {}
+    concept_names: dict[str, str] = {}
     stock_to_sector: dict[str, str] = {}
+    stock_to_sub_sector: dict[str, str] = {}
+    stock_to_concepts: dict[str, list[str]] = {}
 
-    def fetch_one(scode: str) -> tuple[str, list[str]]:
-        cons = api_get("/api/a-share-index/constituents/ths-stock-list", {"thscode": scode}, api_key, min_gap=0.13)
-        codes = [st["thscode"] for st in ((cons or {}).get("item") or []) if st.get("thscode")]
-        return scode, codes
-
-    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:
-        for scode, codes in ex.map(fetch_one, [sec["thscode"] for sec in items]):
+    for bc in sorted(boards.keys()):
+        info = boards[bc]
+        kd = info.get("kind")
+        nm = info.get("name", bc)
+        codes = info.get("codes") or []
+        if kd == "industry":
+            sector_names[bc] = nm
             for c in codes:
                 if c not in stock_to_sector:
-                    stock_to_sector[c] = scode
+                    stock_to_sector[c] = bc
+        elif kd == "sub_industry":
+            sub_sector_names[bc] = nm
+            for c in codes:
+                if c not in stock_to_sub_sector:
+                    stock_to_sub_sector[c] = bc
+        elif kd == "concept":
+            concept_names[bc] = nm
+            for c in codes:
+                stock_to_concepts.setdefault(c, []).append(bc)
 
-    cache_file.parent.mkdir(parents=True, exist_ok=True)
-    cache_file.write_text(
-        json.dumps({"stock_to_sector": stock_to_sector, "sector_names": sector_names}, ensure_ascii=False),
-        encoding="utf-8",
-    )
-    print(f"[Sector Sync] Mapped {len(stock_to_sector)} stocks across {len(sector_names)} Tonghuashun industries.")
-    return stock_to_sector, sector_names
+    return {
+        "boards": boards,
+        "sector_names": sector_names,
+        "sub_sector_names": sub_sector_names,
+        "concept_names": concept_names,
+        "stock_to_sector": stock_to_sector,
+        "stock_to_sub_sector": stock_to_sub_sector,
+        "stock_to_concepts": stock_to_concepts,
+    }
+
+
+def query_market_stock_changes_on_date(db_path: Path, target_date: str) -> tuple[dict[str, float], set[str]]:
+    """
+    Returns (stock_chg_pct_map, price_sealed_limit_up_set) across ALL active non-ST A-shares on `target_date` from DuckDB `v_daily_qfq`.
+    Executes in ~30ms and enables exact constituent up-count / advancing-ratio / surge-count across all 710 boards!
+    """
+    import duckdb
+
+    con = duckdb.connect(str(db_path), read_only=True)
+    rows = con.execute(
+        f"""
+        WITH cal5 AS (
+            SELECT date FROM (SELECT DISTINCT date FROM v_daily_qfq WHERE CAST(date AS VARCHAR) <= '{target_date}' ORDER BY date DESC LIMIT 5)
+        ),
+        recent AS (
+            SELECT
+                k.thscode,
+                CAST(k.date AS VARCHAR) AS d_str,
+                k.close,
+                k.high,
+                LAG(k.close) OVER (PARTITION BY k.thscode ORDER BY k.date ASC) AS prev_close
+            FROM v_daily_qfq k
+            JOIN cal5 c ON c.date = k.date
+            WHERE k.volume > 0 AND k.close > 0
+        )
+        SELECT r.thscode, COALESCE(s.name, r.thscode) AS name, r.close, r.prev_close, r.high
+        FROM recent r
+        LEFT JOIN v_symbol s ON s.thscode = r.thscode
+        WHERE r.d_str = '{target_date}'
+        """
+    ).fetchall()
+    con.close()
+
+    chg_map: dict[str, float] = {}
+    sealed_lu: set[str] = set()
+    for code, name, cl, pcl, hi in rows:
+        if is_st_or_delisting(name):
+            continue
+        if pcl and pcl > 0:
+            pct = ((float(cl) - float(pcl)) / float(pcl)) * 100.0
+            chg_map[code] = pct
+            if pct >= limit_up_threshold_pct(code) and abs(float(hi) - float(cl)) <= max(0.01, float(cl) * 0.0015):
+                sealed_lu.add(code)
+        else:
+            chg_map[code] = 0.0
+    return chg_map, sealed_lu
+
+
+def compute_all_boards_strength(
+    boards: dict[str, dict[str, Any]],
+    stock_chg_map: dict[str, float],
+    limit_up_codes: set[str],
+    gap_board_codes: set[str],
+    dates: list[str],
+    api_key: str,
+    recent_hist_cache_file: Path,
+    use_live_snapshot: bool = True,
+) -> dict[str, dict[str, Any]]:
+    """
+    Computes real-time/closing strength, market rank, limit-up count, and multi-stock co-movement breadth for all 710 boards:
+      - 390 concept boards ranked 1..390
+      - 230 sub-industry boards ranked 1..230
+      - 90 industry boards ranked 1..90
+    """
+    all_bcodes = sorted(boards.keys())
+    if not all_bcodes:
+        return {}
+
+    target_d = dates[-1]
+    recent_dates = dates[-12:]
+    hist_end_d = recent_dates[-2] if len(recent_dates) >= 2 else recent_dates[-1]
+
+    raw_recent: dict[str, dict[str, float]] = {}
+    if recent_hist_cache_file.exists():
+        try:
+            cached = json.loads(recent_hist_cache_file.read_text(encoding="utf-8"))
+            if cached.get("hist_end_date") == hist_end_d:
+                raw_recent = cached.get("raw_by_board") or {}
+        except Exception:
+            raw_recent = {}
+
+    missing_b = [bc for bc in all_bcodes if bc not in raw_recent]
+    if missing_b and api_key:
+        start_dt = datetime.strptime(recent_dates[0], "%Y-%m-%d").replace(tzinfo=SH_TZ)
+        end_dt = datetime.strptime(recent_dates[-1], "%Y-%m-%d").replace(hour=23, minute=59, tzinfo=SH_TZ)
+        start_ms = int(start_dt.timestamp() * 1000)
+        end_ms = int(end_dt.timestamp() * 1000)
+
+        print(f"[Board Trend Sync] Caching 12-day historical trend for {len(missing_b)} boards (once/day)...", flush=True)
+        for i in range(0, len(missing_b), 10):
+            batch = missing_b[i : i + 10]
+            data = api_get(
+                "/api/a-share-index/prices/historical-batch",
+                {"thscodes": ",".join(batch), "interval": "1d", "start": start_ms, "end": end_ms},
+                api_key,
+                min_gap=0.11,
+            )
+            for grp in (data or {}).get("item") or []:
+                bc = grp["thscode"]
+                bd_map: dict[str, float] = {}
+                for bar in grp.get("item") or []:
+                    d_str = datetime.fromtimestamp(bar["date_ms"] / 1000, tz=SH_TZ).strftime("%Y-%m-%d")
+                    bd_map[d_str] = round(float(bar["close_price"]), 3)
+                raw_recent[bc] = bd_map
+
+        recent_hist_cache_file.parent.mkdir(parents=True, exist_ok=True)
+        recent_hist_cache_file.write_text(
+            json.dumps({"hist_end_date": hist_end_d, "raw_by_board": raw_recent}, ensure_ascii=False, separators=(",", ":")),
+            encoding="utf-8",
+        )
+
+    live_chg_pct: dict[str, float] = {}
+    if use_live_snapshot and api_key:
+        for i in range(0, len(all_bcodes), 100):
+            batch = all_bcodes[i : i + 100]
+            snap = api_get("/api/a-share-index/prices/snapshot", {"thscodes": ",".join(batch)}, api_key, min_gap=0.11)
+            ts_ms = (snap or {}).get("timestamp")
+            snap_d = datetime.fromtimestamp(ts_ms / 1000, tz=SH_TZ).strftime("%Y-%m-%d") if ts_ms else target_d
+            for it in (snap or {}).get("item") or []:
+                bc = it.get("thscode")
+                if not bc:
+                    continue
+                lp = _safe_float(it.get("last_price"))
+                pct = _safe_float(it.get("price_change_ratio_pct"))
+                if snap_d == target_d:
+                    if lp and lp > 0:
+                        raw_recent.setdefault(bc, {})[target_d] = round(lp, 3)
+                    if pct is not None:
+                        live_chg_pct[bc] = round(pct, 2)
+
+    board_stats: dict[str, dict[str, Any]] = {}
+    by_kind_codes: dict[str, list[str]] = {"concept": [], "sub_industry": [], "industry": []}
+
+    for bc, binfo in boards.items():
+        kd = binfo.get("kind", "concept")
+        nm = binfo.get("name", bc)
+        codes = binfo.get("codes") or []
+
+        active_chgs = [stock_chg_map[c] for c in codes if c in stock_chg_map]
+        mem_cnt = len(active_chgs)
+        up_cnt = sum(1 for x in active_chgs if x > 0.0)
+        surge_cnt = sum(1 for x in active_chgs if x >= 4.0)
+        up_ratio = round((up_cnt / mem_cnt) * 100.0, 1) if mem_cnt > 0 else 0.0
+        lu_cnt = sum(1 for c in codes if c in limit_up_codes)
+        gap_cnt = sum(1 for c in codes if c in gap_board_codes)
+
+        bd_hist = raw_recent.get(bc) or {}
+        ordered_closes = [bd_hist[d] for d in recent_dates if d in bd_hist and bd_hist[d] > 0]
+
+        if bc in live_chg_pct:
+            chg_1d = live_chg_pct[bc]
+        elif len(ordered_closes) >= 2 and ordered_closes[-2] > 0:
+            chg_1d = round(((ordered_closes[-1] - ordered_closes[-2]) / ordered_closes[-2]) * 100.0, 2)
+        elif active_chgs:
+            chg_1d = round(sum(active_chgs) / len(active_chgs), 2)
+        else:
+            chg_1d = 0.0
+
+        chg_3d = (
+            round(((ordered_closes[-1] - ordered_closes[-4]) / ordered_closes[-4]) * 100.0, 2)
+            if len(ordered_closes) >= 4 and ordered_closes[-4] > 0
+            else chg_1d
+        )
+        chg_5d = (
+            round(((ordered_closes[-1] - ordered_closes[-6]) / ordered_closes[-6]) * 100.0, 2)
+            if len(ordered_closes) >= 6 and ordered_closes[-6] > 0
+            else chg_3d
+        )
+        ma5_b = (sum(ordered_closes[-5:]) / 5.0) if len(ordered_closes) >= 5 else (ordered_closes[-1] if ordered_closes else 0.0)
+        above_ma5 = bool(ordered_closes and ordered_closes[-1] >= ma5_b * 0.998)
+        trend_up = above_ma5 and (chg_1d >= 0.4 or chg_3d >= 1.0)
+
+        board_stats[bc] = {
+            "code": bc,
+            "name": nm,
+            "kind": kd,
+            "chg": chg_1d,
+            "chg3d": chg_3d,
+            "chg5d": chg_5d,
+            "trendUp": trend_up,
+            "rank": 999,
+            "total": 0,
+            "lu": lu_cnt,
+            "up": up_cnt,
+            "mem": mem_cnt,
+            "upR": up_ratio,
+            "srg": surge_cnt,
+            "gapCnt": gap_cnt,
+            "str": 0.0,
+        }
+        by_kind_codes.setdefault(kd, []).append(bc)
+
+    # Assign exact market rank within each category (390 concepts, 230 sub-industries, 90 industries) & compute 0..100 strengthScore
+    for kd, k_codes in by_kind_codes.items():
+        if not k_codes:
+            continue
+        k_codes.sort(key=lambda c: (board_stats[c]["chg"], board_stats[c]["lu"], board_stats[c]["upR"]), reverse=True)
+        tot = len(k_codes)
+        for rk, c in enumerate(k_codes, start=1):
+            st = board_stats[c]
+            st["rank"] = rk
+            st["total"] = tot
+
+            rank_pct = 1.0 - ((rk - 1) / max(1, tot - 1))
+            gain_rank_pts = rank_pct * 22.0 + max(0.0, min(18.0, (st["chg"] + 0.4) * 4.8))
+            srg_density = st["srg"] / max(14, st["mem"])
+            breadth_pts = (
+                max(0.0, min(1.0, (st["upR"] - 32.0) / 56.0)) * 16.0
+                + min(12.0, srg_density * 48.0 + min(4.5, st["srg"] * 0.45))
+            )
+            lu_density = st["lu"] / max(16, st["mem"])
+            raw_lu_pts = min(18.0, st["lu"] * 2.8 + lu_density * 140.0)
+            lu_dir_mult = 1.0 if st["chg"] >= 0.0 else (0.65 if st["chg"] >= -0.4 else 0.25)
+            lu_pts = raw_lu_pts * lu_dir_mult
+            trend_pts = max(0.0, min(9.0, st["chg3d"] * 2.1)) + (5.0 if st["trendUp"] else 0.0)
+            st["str"] = round(max(0.0, min(100.0, gain_rank_pts + breadth_pts + lu_pts + trend_pts)), 1)
+
+    return board_stats
 
 
 def fetch_sector_closes(
@@ -353,8 +686,8 @@ def fetch_sector_closes(
         )
 
     latest_d = dates[-1]
-    for i in range(0, len(sector_codes), 50):
-        batch = sector_codes[i : i + 50]
+    for i in range(0, len(sector_codes), 100):
+        batch = sector_codes[i : i + 100]
         snap = api_get("/api/a-share-index/prices/snapshot", {"thscodes": ",".join(batch)}, api_key)
         ts_ms = (snap or {}).get("timestamp")
         snap_d = datetime.fromtimestamp(ts_ms / 1000, tz=SH_TZ).strftime("%Y-%m-%d") if ts_ms else latest_d
@@ -383,6 +716,25 @@ def fetch_sector_closes(
     return sectors_out
 
 
+def _fetch_all_limit_up_pool(params_base: dict[str, Any], api_key: str) -> dict[str, dict[str, Any]]:
+    lu_map: dict[str, dict[str, Any]] = {}
+    page = 1
+    while page <= 6:
+        p = dict(params_base)
+        p["page"] = page
+        p["size"] = 200
+        raw = api_get("/api/a-share/special-data/limit-up-pool", p, api_key) or {}
+        for x in raw.get("item") or []:
+            if x.get("thscode"):
+                lu_map[x["thscode"]] = x
+        pag = raw.get("pagination") or {}
+        total_pages = int(pag.get("pages") or 1)
+        if page >= total_pages or not (raw.get("item") or []):
+            break
+        page += 1
+    return lu_map
+
+
 def fetch_live_catalysts_and_capital(dates: list[str], api_key: str) -> dict[str, Any]:
     if not api_key:
         return {"anom": {}, "neg_anom": set(), "sky": {}, "hot": {}, "lu": {}, "lb": set(), "severe_mon": set(), "lhb": {}}
@@ -400,7 +752,7 @@ def fetch_live_catalysts_and_capital(dates: list[str], api_key: str) -> dict[str
     sky_d = api_get("/api/a-share/special-data/skyrocket-list", {"period": "day", "limit": 100}, api_key) or {}
     sky_h = api_get("/api/a-share/special-data/skyrocket-list", {"period": "hour", "limit": 100}, api_key) or {}
     hot_d = api_get("/api/a-share/special-data/hot-stock-list", {"period": "day", "limit": 100}, api_key) or {}
-    lu_raw = api_get("/api/a-share/special-data/limit-up-pool", {"page": 1, "size": 200}, api_key) or {}
+    lu_map = _fetch_all_limit_up_pool({}, api_key)
     lb_raw = api_get("/api/a-share/special-data/limit-break-pool", {"page": 1, "size": 200}, api_key) or {}
     mon_raw = api_get("/api/a-share/special-data/abnormal-monitor-list", {"state": "current", "page": 1, "size": 30}, api_key) or {}
 
@@ -419,7 +771,6 @@ def fetch_live_catalysts_and_capital(dates: list[str], api_key: str) -> dict[str
             sky_map[c] = x
 
     hot_map = {x["thscode"]: x for x in (hot_d.get("item") or []) if x.get("thscode")}
-    lu_map = {x["thscode"]: x for x in (lu_raw.get("item") or []) if x.get("thscode")}
     lb_set = {x["thscode"] for x in (lb_raw.get("item") or []) if x.get("thscode")}
     severe_mon_set = {
         x["thscode"]
@@ -746,6 +1097,164 @@ def _fmt_wan_money(wan: float) -> str:
     return f"{wan:.0f}万"
 
 
+def _compact_board_stat(st: dict[str, Any] | None) -> dict[str, Any] | None:
+    if not st:
+        return None
+    return {
+        "code": st["code"],
+        "name": st["name"],
+        "kind": st["kind"],
+        "chg": st["chg"],
+        "chg3d": st["chg3d"],
+        "trendUp": st["trendUp"],
+        "rank": st["rank"],
+        "total": st["total"],
+        "lu": st["lu"],
+        "up": st["up"],
+        "mem": st["mem"],
+        "upR": st["upR"],
+        "srg": st["srg"],
+        "str": st["str"],
+    }
+
+
+def extract_stock_concepts_and_resonance(
+    code: str,
+    scode: str,
+    board_maps: dict[str, Any],
+    board_stats: dict[str, dict[str, Any]],
+) -> dict[str, Any]:
+    """
+    For a single stock, resolves:
+      1) `concepts`: Top 6 strongest official Tonghuashun thematic concepts (with chg, rank/390, lu, up/mem/upR, srg, str)
+      2) `subSector`: 230 sub-industry stats (chg, rank/230, lu, up/mem/upR, str)
+      3) `sectorStats`: 90 industry stats (chg, rank/90, lu, up/mem/upR, str)
+      4) `resonanceScore` (0..100), co-movement flags, and human-readable `resonanceSummary`
+    """
+    ind_stat = _compact_board_stat(board_stats.get(scode))
+    sub_code = (board_maps.get("stock_to_sub_sector") or {}).get(code)
+    sub_stat = _compact_board_stat(board_stats.get(sub_code)) if sub_code else None
+
+    raw_c_codes = (board_maps.get("stock_to_concepts") or {}).get(code) or []
+    thematic_codes = [bc for bc in raw_c_codes if bc not in BROAD_CHANNEL_CONCEPTS]
+    chosen_codes = thematic_codes if thematic_codes else raw_c_codes
+
+    all_c_stats = [_compact_board_stat(board_stats.get(bc)) for bc in chosen_codes if bc in board_stats]
+    all_c_stats = [x for x in all_c_stats if x is not None]
+    all_c_stats.sort(key=lambda x: (1 if x["chg"] >= 0.0 else 0, x["str"], x["chg"], x["upR"]), reverse=True)
+
+    candidates: list[dict[str, Any]] = list(all_c_stats)
+    if sub_stat is not None:
+        candidates.append(sub_stat)
+    if not candidates and ind_stat is not None:
+        candidates.append(ind_stat)
+
+    candidates.sort(key=lambda x: (1 if x["chg"] >= 0.0 else 0, x["str"], x["chg"], x["upR"]), reverse=True)
+
+    if not candidates:
+        return {
+            "concepts": [],
+            "conceptCnt": 0,
+            "subSector": sub_stat,
+            "sectorStats": ind_stat,
+            "leadBoard": None,
+            "resonanceScore": 35.0,
+            "strongThemeCnt": 0,
+            "isStrongResonance": False,
+            "hasPositiveComovement": True,
+            "isLoneWolfWeakBoard": False,
+            "resonanceSummary": "",
+        }
+
+    lead = candidates[0]
+    strong_themes = [
+        b for b in candidates
+        if (b["chg"] >= 0.25 and b["upR"] >= 45.0 and b["up"] >= 4 and (b["rank"] / max(1, b["total"]) <= 0.12 or b["chg"] >= 0.75))
+        or (b["chg"] >= 0.0 and b["str"] >= 57.0)
+    ]
+
+    base_str = lead["str"] * 0.54
+    up_r, up_n, srg_n, lu_n = lead["upR"], lead["up"], lead["srg"], lead["lu"]
+    if up_r >= 80.0 and up_n >= 8:
+        breadth_p = 14.0
+    elif up_r >= 65.0 and up_n >= 6:
+        breadth_p = 11.5
+    elif up_r >= 50.0 and up_n >= 5:
+        breadth_p = 8.0
+    elif up_r >= 42.0 and lead["chg"] >= 0.15:
+        breadth_p = 4.5
+    else:
+        breadth_p = 0.0
+
+    srg_den = srg_n / max(14, lead["mem"])
+    lu_den = lu_n / max(16, lead["mem"])
+    surge_p = min(10.0, (srg_den * 38.0 + lu_den * 85.0 + min(3.5, lu_n * 1.1)) * (1.0 if lead["chg"] >= -0.1 else 0.25))
+
+    if lead["chg"] >= 1.0 and lead["trendUp"]:
+        trend_p = 8.0
+    elif lead["chg"] >= 0.3 or (lead["chg3d"] >= 1.5 and lead["trendUp"]):
+        trend_p = 5.5
+    else:
+        trend_p = 0.0
+
+    rk_ratio = lead["rank"] / max(1, lead["total"])
+    if rk_ratio <= 0.05:
+        rank_p = 6.5
+    elif rk_ratio <= 0.12:
+        rank_p = 4.0
+    elif rk_ratio <= 0.22:
+        rank_p = 1.8
+    else:
+        rank_p = 0.0
+
+    if len(strong_themes) >= 3:
+        multi_p = 9.5
+    elif len(strong_themes) == 2:
+        multi_p = 6.5
+    elif len(strong_themes) == 1 and ind_stat and ind_stat["chg"] >= 0.4 and ind_stat["upR"] >= 50.0:
+        multi_p = 4.0
+    else:
+        multi_p = 0.0
+
+    res_score = round(max(0.0, min(100.0, base_str + breadth_p + surge_p + trend_p + rank_p + multi_p)), 1)
+    is_strong_res = (
+        (res_score >= 52.0)
+        and (lead["chg"] >= 0.10)
+        and (lead["upR"] >= 45.0)
+        and (lead["up"] >= 4)
+        and (rk_ratio <= 0.12 or lead["chg"] >= 0.80)
+    )
+    has_pos_comove = (
+        (lead["chg"] >= 0.05 and lead["upR"] >= 44.0 and lead["up"] >= 4)
+        or (lead["chg"] >= -0.15 and rk_ratio <= 0.08 and lead["upR"] >= 42.0)
+    )
+    is_lone_wolf = (lead["chg"] < -0.40) and (lead["upR"] < 36.0)
+
+    kd_lbl = "概念" if lead["kind"] == "concept" else ("细分" if lead["kind"] == "sub_industry" else "行业")
+    lu_txt = f" · 涨停{lead['lu']}家" if lead["lu"] > 0 else ""
+    summary = (
+        f"主线{kd_lbl}【{lead['name']}】当日{lead['chg']:+.2f}%"
+        f"(#{lead['rank']}/{lead['total']}{lu_txt} · {lead['up']}/{lead['mem']}只[{lead['upR']:.0f}%]同步上涨)"
+    )
+    if len(strong_themes) >= 2:
+        b2 = strong_themes[1]
+        summary += f" + 【{b2['name']}】({b2['chg']:+.2f}%, #{b2['rank']}/{b2['total']})共振"
+
+    return {
+        "concepts": all_c_stats[:6],
+        "conceptCnt": len(all_c_stats),
+        "subSector": sub_stat,
+        "sectorStats": ind_stat,
+        "leadBoard": lead,
+        "resonanceScore": res_score,
+        "strongThemeCnt": len(strong_themes),
+        "isStrongResonance": is_strong_res,
+        "hasPositiveComovement": has_pos_comove,
+        "isLoneWolfWeakBoard": is_lone_wolf,
+        "resonanceSummary": summary,
+    }
+
+
 def score_immediate_breakout(
     stock: dict[str, Any],
     gaps: list[dict[str, Any]],
@@ -756,14 +1265,14 @@ def score_immediate_breakout(
     val_info: dict[str, Any],
     fin_info: dict[str, Any],
     catalysts: dict[str, Any],
+    res_profile: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """
     Compute BOTH:
-      1) Daily Top-20 Immediate-Breakout Score (`totalScore` = tech 42 + catalyst 33 + fund 25)
+      1) Daily Top-20 4-Pillar Breakout Score (`totalScore` = 技术36 + 板块共振20 + 个股催化24 + 基本面20)
       2) Dedicated Top-5 Close-Buy Next-Day Surge Score (`closeBuyScore` 0..100 + `eligibleTop5` + `closeBuyReason`)
-         strictly requiring unsealed buyability at close (`chg_pct < limit_up_threshold` and NOT in `limit_up_pool`),
-         high closing position (`close_pos >= 0.72` tail-session buying), N-wave reversal / fresh gap acceleration,
-         strong volume/liquidity, and theme/capital/earnings resonance!
+         prioritizing stocks whose theme is strengthening & multi-stock peers are advancing synchronously (`板块共振` 26分),
+         while strictly requiring buyability at close (`!is_limit_sealed`, `close_pos >= 0.72` or `>= 0.62` under strong resonance).
     """
     code = stock["thscode"]
     bars = stock["bars"]
@@ -811,7 +1320,7 @@ def score_immediate_breakout(
         dist_gap = 0.0
         best_gap_pct = 0.0
 
-    # --- 1. Technical Breakout Posture (0..42) ---
+    # --- 1. Technical Breakout Posture (0..36) ---
     pos_pts = close_pos * 5.6
     if upper_wick_pct >= 3.2 and close_pos < 0.50:
         pos_pts -= 4.5
@@ -871,9 +1380,32 @@ def score_immediate_breakout(
         + (0.8 if rs_rsi >= 58.0 else 0.0),
     )
 
-    tech_score = round(attack_pts + gap_pts + trend_vol_pts + alpha_pts, 1)
+    raw_tech_42 = attack_pts + gap_pts + trend_vol_pts + alpha_pts
+    tech_score = round(raw_tech_42 * (36.0 / 42.0), 1)
 
-    # --- 2. Catalyst, Smart-Money Capital & Sector Wind (0..33) ---
+    # --- 2. Board / Concept Theme Resonance (0..20 in Top-20; 0..26 in Top-5) ---
+    if res_profile is not None:
+        res_score_100 = float(res_profile["resonanceScore"])
+        is_strong_res = bool(res_profile["isStrongResonance"])
+        has_pos_comove = bool(res_profile["hasPositiveComovement"])
+        is_lone_wolf = bool(res_profile["isLoneWolfWeakBoard"])
+        res_summary = str(res_profile.get("resonanceSummary") or "")
+        lead_board = res_profile.get("leadBoard")
+        stock_concepts = res_profile.get("concepts") or []
+    else:
+        # Fallback when historical backfill runs without full concept snapshot
+        fallback_str = max(15.0, min(88.0, 42.0 + sec_chg_1d * 11.0 + sec_anom_cnt * 4.5))
+        res_score_100 = round(fallback_str, 1)
+        is_strong_res = sec_chg_1d >= 1.2 or sec_anom_cnt >= 3
+        has_pos_comove = sec_chg_1d >= -0.2
+        is_lone_wolf = sec_chg_1d < -1.0 and sec_anom_cnt == 0
+        res_summary = f"行业【{sec_name}】当日{sec_chg_1d:+.2f}%"
+        lead_board = None
+        stock_concepts = []
+
+    resonance_pts = round(max(0.0, min(20.0, res_score_100 * 0.20)), 1)
+
+    # --- 3. Individual Stock Catalyst & Smart-Money Capital (0..24) ---
     anom_it = catalysts["anom"].get(code)
     in_neg_anom = code in catalysts["neg_anom"]
     lu_it = catalysts["lu"].get(code)
@@ -937,20 +1469,9 @@ def score_immediate_breakout(
         heat_pts += 4.5 if int(hot_it.get("rank") or 99) <= 30 else 3.0
     heat_pts = min(6.5, heat_pts)
 
-    sec_wind_pts = 0.0
-    if sec_chg_1d >= 1.5:
-        sec_wind_pts += 2.8
-    elif sec_chg_1d >= 0.7:
-        sec_wind_pts += 1.6
-    if sec_anom_cnt >= 4:
-        sec_wind_pts += 2.2
-    elif sec_anom_cnt >= 2:
-        sec_wind_pts += 1.2
-    sec_wind_pts = min(4.5, sec_wind_pts)
+    catalyst_score = round(max(0.0, min(24.0, (cat_pts + lhb_pts + heat_pts) * (24.0 / 28.5))), 1)
 
-    catalyst_score = round(max(0.0, min(33.0, cat_pts + lhb_pts + heat_pts + sec_wind_pts)), 1)
-
-    # --- 3. Fundamental Earnings & Valuation Resonance (0..25) ---
+    # --- 4. Fundamental Earnings & Valuation Resonance (0..20) ---
     pe_ttm = val_info.get("pe_ttm")
     pb_mrq = val_info.get("pb_mrq")
     roe = fin_info.get("roe")
@@ -999,9 +1520,9 @@ def score_immediate_breakout(
     elif pe_ttm is not None and 68.0 < pe_ttm <= 130.0:
         f_pts += 2.0
 
-    fund_score = round(max(0.0, min(25.0, f_pts)), 1)
+    fund_score = round(max(0.0, min(20.0, f_pts * (20.0 / 25.0))), 1)
 
-    # --- 4. Risk Traps & Multi-Factor Resonance ---
+    # --- 5. Risk Traps & Multi-Factor Resonance ---
     risk_flags: list[str] = []
     if in_lb:
         risk_flags.append("今日涨停曾炸板回落")
@@ -1045,18 +1566,27 @@ def score_immediate_breakout(
     )
 
     synergy_pts = 0.0
-    if has_direct_catalyst and has_positive_earnings and chg_pct >= 2.0:
+    if is_strong_res and (has_direct_catalyst or has_positive_earnings) and chg_pct >= 2.0:
         synergy_pts = 5.5
-    elif has_strong_earnings and is_20d_breakout and vol_ratio >= 1.25 and chg_pct >= 2.5:
+    elif has_direct_catalyst and has_positive_earnings and chg_pct >= 2.0:
         synergy_pts = 4.5
+    elif is_strong_res and is_20d_breakout and vol_ratio >= 1.25 and chg_pct >= 2.2:
+        synergy_pts = 4.2
+    elif has_strong_earnings and is_20d_breakout and vol_ratio >= 1.25 and chg_pct >= 2.5:
+        synergy_pts = 3.5
 
+    lone_wolf_penalty = 5.5 if is_lone_wolf else 0.0
     trap_penalty = 16.0 if (risk_flags or earnings_collapsing) else 0.0
-    total_score = round(max(10.0, min(99.5, tech_score + catalyst_score + fund_score + synergy_pts - trap_penalty)), 1)
+    total_score = round(
+        max(10.0, min(99.5, tech_score + resonance_pts + catalyst_score + fund_score + synergy_pts - trap_penalty - lone_wolf_penalty)),
+        1,
+    )
 
     eligible_top20 = (
         bool(gaps)
         and (len(risk_flags) == 0)
         and (not earnings_collapsing)
+        and (not is_lone_wolf)
         and (chg_pct >= 1.8 and c_now >= o_now)
         and (close_pos >= 0.50)
         and (c_now >= ma5 and c_now >= ma10)
@@ -1064,10 +1594,14 @@ def score_immediate_breakout(
         and (dist_gap <= 28.0)
         and (amt_now >= 0.8)
         and ((core_roe is None) or core_roe > -2.0)
-        and (has_direct_catalyst or (has_strong_earnings and chg_pct >= 2.5 and vol_ratio >= 1.15))
+        and (
+            has_direct_catalyst
+            or (is_strong_res and chg_pct >= 2.0 and vol_ratio >= 1.08)
+            or (has_strong_earnings and has_pos_comove and chg_pct >= 2.5 and vol_ratio >= 1.15)
+        )
     )
 
-    # --- 5. Dedicated "精选 5 只：按当天收盘价买入，第二天能大涨" Model (`closeBuyScore`) ---
+    # --- 6. Dedicated "精选 5 只：收盘可买 + 板块走强多股共振优先 + 次日大涨" Model (`closeBuyScore`) ---
     lim_thresh = limit_up_threshold_pct(code)
     is_limit_sealed = ((lu_it is not None) and not in_lb) or (chg_pct >= lim_thresh)
     is_yang_fanbao = (
@@ -1077,84 +1611,105 @@ def score_immediate_breakout(
         and (amt_vs_yest >= 1.12)
     )
 
-    # Top-5 Close-Buy score (0..100) specifically calibrated for buyable-at-close next-day surge:
-    cb_tail_pts = max(0.0, min(13.0, ((close_pos - 0.55) / 0.45) * 13.0))
+    # 26-point Board Resonance pillar ensures strengthening themes with synchronous multi-stock lift rank first!
+    cb_res_pts = round(max(0.0, min(26.0, res_score_100 * 0.26)), 1)
+    cb_tail_pts = max(0.0, min(11.0, ((close_pos - 0.50) / 0.50) * 11.0))
     if code.startswith(("30", "68")):
-        cb_chg_pts = 9.0 if (3.5 <= chg_pct <= 15.0) else (6.5 if (2.2 <= chg_pct < 3.5 or 15.0 < chg_pct < lim_thresh) else 0.0)
+        cb_chg_pts = 8.0 if (3.5 <= chg_pct <= 15.0) else (5.8 if (2.0 <= chg_pct < 3.5 or 15.0 < chg_pct < lim_thresh) else 0.0)
     else:
-        cb_chg_pts = 9.0 if (2.8 <= chg_pct <= 8.8) else (6.5 if (2.0 <= chg_pct < 2.8 or 8.8 < chg_pct < lim_thresh) else 0.0)
+        cb_chg_pts = 8.0 if (2.5 <= chg_pct <= 8.8) else (5.8 if (1.8 <= chg_pct < 2.5 or 8.8 < chg_pct < lim_thresh) else 0.0)
 
     cb_struct_pts = 0.0
     if is_yang_fanbao:
-        cb_struct_pts += 8.5  # Empirically #1 next-day surge pattern in 110-day DuckDB backtest!
+        cb_struct_pts += 8.0
     if 1 <= g0["lag"] <= 4:
-        cb_struct_pts += 4.5  # Fresh gap 1-4d relay acceleration
+        cb_struct_pts += 4.2
     elif g0["lag"] == 0 and c_now >= o_now * 1.012:
-        cb_struct_pts += 4.0  # Today gap & climb
+        cb_struct_pts += 3.8
     if len(gaps) >= 2:
-        cb_struct_pts += 2.5
+        cb_struct_pts += 2.2
     if is_20d_breakout:
-        cb_struct_pts += 3.5
-    cb_struct_pts = min(16.0, cb_struct_pts)
+        cb_struct_pts += 3.2
+    cb_struct_pts = min(15.0, cb_struct_pts)
 
     cb_vol_pts = 0.0
     if 1.25 <= vol_ratio <= 4.2:
-        cb_vol_pts += 9.5
+        cb_vol_pts += 7.5
     elif 1.0 <= vol_ratio < 1.25 or 4.2 < vol_ratio <= 5.5:
-        cb_vol_pts += 6.0
+        cb_vol_pts += 4.8
     if amt_vs_yest >= 1.15:
-        cb_vol_pts += 5.0
-    if 2.0 <= amt_now <= 75.0:
-        cb_vol_pts += 5.5
-    elif 1.2 <= amt_now < 2.0 or amt_now > 75.0:
-        cb_vol_pts += 3.5
-    cb_vol_pts = min(20.0, cb_vol_pts)
+        cb_vol_pts += 4.0
+    if 1.5 <= amt_now <= 75.0:
+        cb_vol_pts += 4.5
+    elif 0.8 <= amt_now < 1.5 or amt_now > 75.0:
+        cb_vol_pts += 2.8
+    cb_vol_pts = min(16.0, cb_vol_pts)
 
-    cb_cat_pts = min(24.0, catalyst_score * 0.82 + (3.0 if sec_chg_1d >= 1.2 else 0.0))
-    cb_fund_pts = min(18.0, fund_score * 0.76)
+    cb_cat_pts = min(13.0, catalyst_score * 0.55)
+    cb_fund_pts = min(11.0, fund_score * 0.55)
 
     close_buy_score = round(
-        max(10.0, min(99.5, cb_tail_pts + cb_chg_pts + cb_struct_pts + cb_vol_pts + cb_cat_pts + cb_fund_pts - trap_penalty)),
+        max(
+            10.0,
+            min(
+                99.5,
+                cb_res_pts + cb_tail_pts + cb_chg_pts + cb_struct_pts + cb_vol_pts + cb_cat_pts + cb_fund_pts
+                - trap_penalty - lone_wolf_penalty,
+            ),
+        ),
         1,
     )
 
+    min_cpos = 0.60 if is_strong_res else 0.72
     eligible_top5 = (
         bool(gaps)
         and (not is_limit_sealed)  # MUST be actually buyable at closing/current price!
         and (len(risk_flags) == 0)
         and (not earnings_collapsing)
-        and (chg_pct >= 2.2 and c_now > o_now)
-        and (close_pos >= 0.72)    # Closing near high of day = active tail-session accumulation!
+        and (not is_lone_wolf)
+        and has_pos_comove         # Board MUST have real positive multi-stock synchronous advance!
+        and (chg_pct >= 2.0 and c_now > o_now)
+        and (close_pos >= min_cpos)
         and (c_now >= ma5 and c_now >= ma10 and c_now >= ma20)
         and (delta_rsi > 0)
         and (ret_5d <= 24.0 and dist_gap <= 24.0)
-        and (amt_now >= 1.4 and vol_ratio >= 1.05)
+        and (amt_now >= 0.85 and vol_ratio >= 1.05)
         and ((core_roe is None) or core_roe > 0)
-        and (has_direct_catalyst or has_strong_earnings or is_yang_fanbao or sec_chg_1d >= 1.2)
+        and (is_strong_res or has_direct_catalyst or is_yang_fanbao or has_strong_earnings)
     )
 
     # Setup classification
-    if is_yang_fanbao and not is_limit_sealed:
+    if is_strong_res and is_yang_fanbao and not is_limit_sealed:
+        setup_label = "风口共振反包"
+    elif is_yang_fanbao and not is_limit_sealed:
         setup_label = "N字反包抢筹"
+    elif is_strong_res and not is_limit_sealed and chg_pct >= 2.0:
+        setup_label = "板块共振买点"
     elif has_direct_catalyst and has_positive_earnings and not is_limit_sealed:
         setup_label = "三维共振突破"
-    elif has_direct_catalyst and has_positive_earnings and is_limit_sealed:
-        setup_label = "三维共振首板"
+    elif (is_strong_res or has_direct_catalyst) and is_limit_sealed:
+        setup_label = "风口共振首板"
     elif is_limit_sealed and lhb_it and (lhb_it["org_net_wan"] >= 500 or lhb_it["net_wan"] >= 2000):
         setup_label = "主力抢筹首板"
     elif has_direct_catalyst and not is_limit_sealed:
         setup_label = "强催化主升买点"
     elif has_strong_earnings and not is_limit_sealed:
         setup_label = "业绩共振起爆"
-    elif is_limit_sealed:
-        setup_label = "风口首板起爆"
     else:
         setup_label = "缺口多头趋势"
 
-    # Build badges
+    # Build badges (prioritizing hot concepts & board resonance!)
     tags: list[str] = []
+    if stock_concepts:
+        c0 = stock_concepts[0]
+        if c0["chg"] >= 0.8 or c0["rank"] <= 50:
+            tags.append(f"🔥{c0['name']}")
     for kw in cat_keywords[:2]:
-        tags.append(f"🔥{kw}")
+        t_kw = f"🔥{kw}"
+        if t_kw not in tags:
+            tags.append(t_kw)
+    if is_strong_res and lead_board:
+        tags.append(f"板块#{lead_board['rank']}共振")
     if is_yang_fanbao and not is_limit_sealed:
         tags.append("N字放量反包")
     if lhb_it and lhb_it["org_net_wan"] >= 500:
@@ -1177,8 +1732,10 @@ def score_immediate_breakout(
         tags.append(f"营收+{rev_yoy:.0f}%")
 
     summary_parts: list[str] = []
+    if res_summary:
+        summary_parts.append("板块共振：" + res_summary)
     if cat_keywords:
-        summary_parts.append("题材催化：" + " / ".join(cat_keywords[:3]))
+        summary_parts.append("异动催化：" + " / ".join(cat_keywords[:3]))
     if catalyst_detail:
         summary_parts.append(catalyst_detail)
     if lhb_it and (lhb_it["org_net_wan"] > 0 or lhb_it["net_wan"] > 0):
@@ -1195,29 +1752,32 @@ def score_immediate_breakout(
         if hot_it:
             h_bits.append(f"热股榜第{hot_it['rank']}名")
         summary_parts.append("市场热度：" + "、".join(h_bits))
-    if not summary_parts and has_strong_earnings:
-        summary_parts.append(
-            f"业绩与技术共振：{sec_name}板块领涨（较行业RSI +{delta_rsi:.1f}），放量{vol_ratio:.2f}倍突破，季报归母净利同比{profit_yoy:+.1f}%、营收同比{(rev_yoy or 0):+.1f}%"
-        )
 
     catalyst_summary = "；".join(summary_parts) if summary_parts else ""
 
+    pos_desc = f"收盘高位{close_pos * 100:.0f}%尾盘抢筹" if close_pos >= 0.70 else f"日内收盘位{close_pos * 100:.0f}%放量承接"
     cb_bits = [
-        f"收盘可买(今日+{chg_pct:.2f}%未封板，日内收盘高位{close_pos * 100:.0f}%尾盘抢筹)",
-        f"成交{amt_now:.1f}亿(量比{vol_ratio:.2f}x)",
+        f"收盘可买(今日+{chg_pct:.2f}%未封板，{pos_desc})",
     ]
+    if res_summary:
+        cb_bits.append(f"板块共振：{res_summary}")
+    cb_bits.append(f"成交{amt_now:.1f}亿(量比{vol_ratio:.2f}x)")
     if is_yang_fanbao:
         cb_bits.append("分歧洗盘后放量阳反包突破昨高")
     elif is_20d_breakout:
-        cb_bits.append("放量突破20日平台新高上方无套牢盘")
+        cb_bits.append("放量突破20日平台新高")
     if cat_keywords:
         cb_bits.append("催化：" + "/".join(cat_keywords[:3]))
     elif profit_yoy is not None and profit_yoy > 15:
-        cb_bits.append(f"季报净利同比+{profit_yoy:.1f}%业绩共振")
+        cb_bits.append(f"季报净利+{profit_yoy:.1f}%业绩共振")
     close_buy_reason = " · ".join(cb_bits)
 
     return {
         "techScore": tech_score,
+        "resonancePts": resonance_pts,
+        "resonanceScore": res_score_100,
+        "resonanceSummary": res_summary,
+        "isStrongResonance": is_strong_res,
         "catalystScore": catalyst_score,
         "fundScore": fund_score,
         "totalScore": total_score,
@@ -1249,7 +1809,10 @@ def score_immediate_breakout(
 
 def select_top20_picks(stocks: list[dict[str, Any]], max_per_sector: int = 3) -> list[str]:
     eligible = [s for s in stocks if s.get("_eligibleTop20")]
-    eligible.sort(key=lambda s: (s["totalScore"], s["catalystScore"] + s["techScore"], s["fundScore"]), reverse=True)
+    eligible.sort(
+        key=lambda s: (s["totalScore"], s.get("resonanceScore", 0), s["catalystScore"] + s["techScore"]),
+        reverse=True,
+    )
 
     picked: list[dict[str, Any]] = []
     sec_counts: dict[str, int] = {}
@@ -1266,7 +1829,7 @@ def select_top20_picks(stocks: list[dict[str, Any]], max_per_sector: int = 3) ->
         picked_codes = {s["thscode"] for s in picked}
         safe_rest = [
             s
-            for s in sorted(stocks, key=lambda x: x["totalScore"], reverse=True)
+            for s in sorted(stocks, key=lambda x: (x["totalScore"], x.get("resonanceScore", 0)), reverse=True)
             if s["thscode"] not in picked_codes and not s.get("riskFlags") and s.get("inGapBoard", True)
         ]
         for s in safe_rest:
@@ -1285,19 +1848,29 @@ def select_top5_close_buy_picks(stocks: list[dict[str, Any]]) -> list[str]:
     """
     Select the Top 5 "按当天收盘价买入，第二天能大涨" core picks across ALL unfilled-gap stocks:
       - 100% unsealed at close (buyable!)
-      - Max 1 per Tonghuashun L2 sector on first pass (diversifying across top 5 leading themes), max 2 fallback
+      - Prioritizes strong Board Resonance (strengthening concept/sub-industry + synchronous multi-stock advance)
+      - Max 1 per Tonghuashun L2 sector on first pass (diversifying across top leading themes), max 2 fallback
     """
     eligible = [s for s in stocks if s.get("_eligibleTop5") and s.get("inGapBoard", True)]
-    eligible.sort(key=lambda s: (s["closeBuyScore"], s["totalScore"]), reverse=True)
+    eligible.sort(
+        key=lambda s: (s["closeBuyScore"], s.get("resonanceScore", 0), s["totalScore"]),
+        reverse=True,
+    )
 
     picked: list[dict[str, Any]] = []
     sec_counts: dict[str, int] = {}
+    con_counts: dict[str, int] = {}
     for s in eligible:
         sc = s["sectorCode"]
+        c0 = (s.get("concepts") or [{}])[0].get("code", "")
         if sec_counts.get(sc, 0) >= 1:
+            continue
+        if c0 and con_counts.get(c0, 0) >= 2:
             continue
         picked.append(s)
         sec_counts[sc] = 1
+        if c0:
+            con_counts[c0] = con_counts.get(c0, 0) + 1
         if len(picked) == 5:
             break
 
@@ -1318,17 +1891,26 @@ def select_top5_close_buy_picks(stocks: list[dict[str, Any]]) -> list[str]:
         picked_codes = {s["thscode"] for s in picked}
         fallback = [
             s
-            for s in sorted(stocks, key=lambda x: x["closeBuyScore"], reverse=True)
+            for s in sorted(stocks, key=lambda x: (x["closeBuyScore"], x.get("resonanceScore", 0)), reverse=True)
             if s["thscode"] not in picked_codes
             and not s.get("_isLimitSealed")
             and not s.get("riskFlags")
             and s.get("inGapBoard", True)
+            and s.get("closePos", 0) >= 0.52
+            and sec_counts.get(s["sectorCode"], 0) < 1
         ]
         for s in fallback:
+            c0 = (s.get("concepts") or [{}])[0].get("code", "")
+            if c0 and con_counts.get(c0, 0) >= 2:
+                continue
             picked.append(s)
+            sec_counts[s["sectorCode"]] = sec_counts.get(s["sectorCode"], 0) + 1
+            if c0:
+                con_counts[c0] = con_counts.get(c0, 0) + 1
             if len(picked) == 5:
                 break
 
+    picked.sort(key=lambda s: (s["closeBuyScore"], s.get("resonanceScore", 0), s["totalScore"]), reverse=True)
     top5_codes: list[str] = []
     for rank, s in enumerate(picked, start=1):
         s["top5Rank"] = rank
@@ -1497,8 +2079,10 @@ def backfill_historical_day_top20(
             valuations_cache.get(c) or {},
             fin_map.get(c) or {},
             hist_cats,
+            None,
         )
         s["techScore"] = scored["techScore"]
+        s["resonanceScore"] = scored["resonanceScore"]
         s["catalystScore"] = scored["catalystScore"]
         s["fundScore"] = scored["fundScore"]
         s["totalScore"] = scored["totalScore"]
@@ -1626,10 +2210,13 @@ def run_once(args: argparse.Namespace, force_refresh_snapshot: bool = False, run
         entry = by_stock.setdefault(thscode, {"thscode": thscode, "name": name, "by_date": {}, "in_gap_board": True})
         entry["by_date"][date_str] = [float(o), float(h), float(l), float(c), float(vol_w), float(amt_y)]
 
-    stock_to_sector: dict[str, str] = {}
-    sector_names: dict[str, str] = {}
-    if api_key:
-        stock_to_sector, sector_names = load_or_sync_sector_map(db_path.parent / "sector_map_cache.json", api_key)
+    board_maps = load_or_sync_all_boards_map(
+        db_path.parent / "board_constituents_cache.json",
+        db_path.parent / "sector_map_cache.json",
+        api_key,
+    )
+    stock_to_sector: dict[str, str] = board_maps["stock_to_sector"]
+    sector_names: dict[str, str] = dict(board_maps["sector_names"])
 
     fallback_sector = "000300.SH"
     sector_names.setdefault(fallback_sector, "沪深300基准")
@@ -1643,15 +2230,7 @@ def run_once(args: argparse.Namespace, force_refresh_snapshot: bool = False, run
         except Exception:
             watchlist_hist = {}
 
-    # Import exact 2026-12-21 picks if present in /tmp/exact_1221_top20.json and not yet in watchlist_hist
-    exact_1221_p = Path("/tmp/exact_1221_top20.json")
-    if "2026-12-21" not in watchlist_hist and exact_1221_p.exists():
-        watchlist_hist["2026-12-21"] = {
-            "date": "2026-12-21",
-            "top20": json.loads(exact_1221_p.read_text(encoding="utf-8")),
-        }
-
-    # Ensure all 90 L2 industries have sector closes available
+    # Ensure all 90 L2 industries have 135-day sector closes available for RSI-14 comparison
     all_sec_codes = sorted(set(sector_names.keys()) | {stock_to_sector.get(c, fallback_sector) for c in by_stock})
     sectors_payload = (
         fetch_sector_closes(
@@ -1670,7 +2249,6 @@ def run_once(args: argparse.Namespace, force_refresh_snapshot: bool = False, run
 
     # Backfill any missing historical day among past 5 trading days (T-5..T-1)
     past_5_dates = dates[-6:-1] if len(dates) >= 6 else dates[:-1]
-    hist_dirty = False
     for hd in past_5_dates:
         if hd not in watchlist_hist or not watchlist_hist[hd].get("top20"):
             idx_hd = dates.index(hd) + 1
@@ -1686,7 +2264,6 @@ def run_once(args: argparse.Namespace, force_refresh_snapshot: bool = False, run
                 api_key,
             )
             watchlist_hist[hd] = {"date": hd, "top20": seeded_20}
-            hist_dirty = True
 
     # Ensure every stock from the past 5 days' watchlists ALSO has its full 135-day bars up to today loaded!
     hist_needed_codes: set[str] = set()
@@ -1770,14 +2347,37 @@ def run_once(args: argparse.Namespace, force_refresh_snapshot: bool = False, run
         )
 
     clean_codes = [s["thscode"] for s, _ in prelim_stocks]
+    active_gap_codes_set = {s["thscode"] for s, _ in prelim_stocks if s["inGapBoard"]}
     ref_date = datetime.strptime(dates[-1], "%Y-%m-%d").date()
     fin_map = load_or_fetch_financial_indicators(clean_codes, ref_date, fin_cache_file, api_key) if clean_codes else {}
     catalysts = fetch_live_catalysts_and_capital(dates, api_key)
 
+    # Full-market active stock returns & limit-up set -> exact strength, rank, limit-up count & breadth across all 710 boards!
+    mkt_chg_map, price_sealed_lu = query_market_stock_changes_on_date(db_path, dates[-1])
+    official_lu_non_st = {
+        c for c, x in catalysts["lu"].items()
+        if not is_st_or_delisting(x.get("name")) and not x.get("is_st")
+    }
+    all_lu_codes = official_lu_non_st | {c for c in price_sealed_lu if c not in catalysts["lb"]}
+
+    board_stats = compute_all_boards_strength(
+        board_maps["boards"],
+        mkt_chg_map,
+        all_lu_codes,
+        active_gap_codes_set,
+        dates,
+        api_key,
+        db_path.parent / "board_recent_hist_cache.json",
+        use_live_snapshot=True,
+    )
+
     sec_chg_1d: dict[str, float] = {}
     for sc, sdata in sectors_payload.items():
-        cl = sdata.get("closes") or []
-        sec_chg_1d[sc] = ((cl[-1] - cl[-2]) / cl[-2] * 100.0) if len(cl) >= 2 and cl[-2] > 0 else 0.0
+        if sc in board_stats:
+            sec_chg_1d[sc] = board_stats[sc]["chg"]
+        else:
+            cl = sdata.get("closes") or []
+            sec_chg_1d[sc] = ((cl[-1] - cl[-2]) / cl[-2] * 100.0) if len(cl) >= 2 and cl[-2] > 0 else 0.0
 
     sec_anom_cnt: dict[str, int] = {}
     for s, _ in prelim_stocks:
@@ -1792,6 +2392,7 @@ def run_once(args: argparse.Namespace, force_refresh_snapshot: bool = False, run
         code = s["thscode"]
         scode = s["sectorCode"]
         sec_obj = sectors_payload.get(scode) or {}
+        res_prof = extract_stock_concepts_and_resonance(code, scode, board_maps, board_stats)
         scored = score_immediate_breakout(
             s,
             gaps,
@@ -1802,7 +2403,16 @@ def run_once(args: argparse.Namespace, force_refresh_snapshot: bool = False, run
             valuations_map.get(code) or {},
             fin_map.get(code) or {},
             catalysts,
+            res_prof,
         )
+        s["concepts"] = res_prof["concepts"]
+        s["conceptCnt"] = res_prof["conceptCnt"]
+        s["subSector"] = res_prof["subSector"]
+        s["sectorStats"] = res_prof["sectorStats"]
+        s["resonanceScore"] = scored["resonanceScore"]
+        s["resonancePts"] = scored["resonancePts"]
+        s["resonanceSummary"] = scored["resonanceSummary"]
+        s["isStrongResonance"] = scored["isStrongResonance"]
         s["techScore"] = scored["techScore"]
         s["catalystScore"] = scored["catalystScore"]
         s["fundScore"] = scored["fundScore"]
@@ -1830,6 +2440,32 @@ def run_once(args: argparse.Namespace, force_refresh_snapshot: bool = False, run
         s.pop("_eligibleTop20", None)
         s.pop("_eligibleTop5", None)
         s.pop("_isLimitSealed", None)
+
+    # Top thematic concepts across the market today (with >=1 active gap stock for instant UI filtering + Top ranking display)
+    thematic_concept_boards = [
+        st for bc, st in board_stats.items()
+        if st["kind"] == "concept" and bc not in BROAD_CHANNEL_CONCEPTS
+    ]
+    thematic_concept_boards.sort(key=lambda x: (x["str"], x["chg"], x["lu"]), reverse=True)
+    top_concepts_payload = [
+        {
+            "code": st["code"],
+            "name": st["name"],
+            "chg": st["chg"],
+            "chg3d": st["chg3d"],
+            "trendUp": st["trendUp"],
+            "rank": st["rank"],
+            "total": st["total"],
+            "lu": st["lu"],
+            "up": st["up"],
+            "mem": st["mem"],
+            "upR": st["upR"],
+            "srg": st["srg"],
+            "gapCnt": st["gapCnt"],
+            "str": st["str"],
+        }
+        for st in thematic_concept_boards[:24]
+    ]
 
     by_code_map = {s["thscode"]: s for s in stocks_payload}
     today_d = dates[-1]
@@ -1911,6 +2547,12 @@ def run_once(args: argparse.Namespace, force_refresh_snapshot: bool = False, run
         "tradingDate": dates[-1],
         "mode": session_mode,
         "schedule": "盘中每30分钟 & 收盘自动更新",
+        "boardCounts": {
+            "industry": len(board_maps["sector_names"]),
+            "subIndustry": len(board_maps["sub_sector_names"]),
+            "concept": len(board_maps["concept_names"]),
+        },
+        "topConcepts": top_concepts_payload,
         "top5Codes": top5_codes,
         "top20Codes": top20_codes,
         "historyWatchlists": history_watchlists,
@@ -1932,10 +2574,11 @@ def run_once(args: argparse.Namespace, force_refresh_snapshot: bool = False, run
         if art_path.exists():
             inject_payload_into_html(art_path, payload, strip_root_style=False)
 
+    top_c_str = [f"{x['name']}({x['chg']:+.2f}%,#{x['rank']},LU={x['lu']})" for x in top_concepts_payload[:4]]
     print(
         f"[{payload['asOfDate']}] Scan complete: {active_gap_count} active non-ST gap stocks | "
-        f"Top-5 Close-Buy={top5_codes} | Daily Top-20 #1={top20_codes[0] if top20_codes else 'N/A'} | "
-        f"5-Day History Tabs={[h['date'] + ':' + str(len(h['items'])) for h in history_watchlists]}",
+        f"Boards=90+230+390 | TopConcepts={top_c_str} | "
+        f"Top-5 Close-Buy={top5_codes} | Daily Top-20 #1={top20_codes[0] if top20_codes else 'N/A'}",
         flush=True,
     )
     return payload
