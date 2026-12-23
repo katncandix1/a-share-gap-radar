@@ -34,7 +34,7 @@ jobs:
           DOW=$(TZ=Asia/Shanghai date '+%u')
           echo "Current Beijing time HM=${HM}, DOW=${DOW}, event=${{ github.event_name }}"
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            if [ "${DOW}" -gt 5 ] || [ "${HM}" -lt 0930 ] || [ "${HM}" -gt 1900 ]; then
+            if [ "${DOW}" -gt 5 ] || [ "${HM}" -lt 0930 ] || [ "${HM}" -gt 2330 ]; then
               echo "skip=true" >> "$GITHUB_OUTPUT"
               echo "Skipping delayed out-of-hours schedule run at Beijing HM=${HM}."
               exit 0

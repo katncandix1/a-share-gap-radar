@@ -1539,6 +1539,115 @@ def extract_stock_concepts_and_resonance(
     }
 
 
+def _calc_elapsed_trading_minutes(stamp_str: str, session_mode: str) -> float:
+    """Estimate elapsed A-share continuous auction trading minutes (20..240) for intraday volume pace adjustment."""
+    if session_mode != "intraday" or not stamp_str:
+        return 240.0
+    m = re.search(r"(\d{1,2}):(\d{2})", stamp_str)
+    if not m:
+        return 240.0
+    mins = int(m.group(1)) * 60 + int(m.group(2))
+    if mins < 570:  # Before 09:30
+        return 240.0
+    if mins <= 690:  # 09:30..11:30
+        return float(max(20, mins - 570))
+    if mins < 780:  # 11:30..13:00 lunch break
+        return 120.0
+    if mins < 900:  # 13:00..15:00
+        return float(min(240, 120 + (mins - 780)))
+    return 240.0
+
+
+def detect_bottom_volume_surge(
+    t_bars: list[list[float]],
+    elapsed_mins: float = 240.0,
+) -> tuple[bool, float]:
+    """
+    Identify genuine `底部放量` (Bottom Volume Surge):
+      1. Multi-month bottom zone: price sits in the bottom 45% of its 120..135 trading-day QFQ range
+         (`pos_all <= 0.45`), with recent 15-day base near the cycle trough (`base_pos_all <= 0.25`),
+         at least 16% below the multi-month peak (`c_now <= hi_all * 0.84`), and real prior range >= 18%.
+      2. Quiet bottom consolidation baseline: compares pace-adjusted volume against the pre-breakout
+         trimmed quiet volume (`t_bars[-28:-4]`), avoiding high-volume sell-offs or high-peak distribution.
+      3. Triggers on either a strong bullish volume breakout today (`>= 1.80x` quiet baseline) OR a
+         sustained 3-day bottom volume pile holding firm above MA5 without dumping.
+    """
+    if len(t_bars) < 25:
+        return (False, 1.0)
+
+    win_all = t_bars[-min(135, len(t_bars)) :]
+    hi_all = max(b[1] for b in win_all)
+    lo_all = min(b[2] for b in win_all)
+    if lo_all <= 0 or hi_all <= lo_all * 1.18:
+        return (False, 1.0)
+
+    o_now, h_now, l_now, c_now, vol_now, amt_now = t_bars[-1]
+    c_prev = t_bars[-2][3] if len(t_bars) >= 2 and t_bars[-2][3] > 0 else o_now
+    chg_pct = ((c_now - c_prev) / c_prev) * 100.0 if c_prev > 0 else 0.0
+    close_pos = (c_now - l_now) / (h_now - l_now) if h_now > l_now + 1e-6 else 1.0
+
+    pos_all = (c_now - lo_all) / (hi_all - lo_all)
+    recent_lo15 = min(b[2] for b in t_bars[-15:])
+    base_pos_all = (recent_lo15 - lo_all) / (hi_all - lo_all)
+    if not (pos_all <= 0.45 and base_pos_all <= 0.25 and c_now <= hi_all * 0.84):
+        return (False, 1.0)
+
+    pre_bars = t_bars[-28:-4] if len(t_bars) >= 28 else t_bars[:-4]
+    hist_vols = sorted(b[4] for b in pre_bars if b[4] > 0)
+    if len(hist_vols) < 5:
+        return (False, 1.0)
+
+    trim_n = max(5, int(len(hist_vols) * 0.75))
+    quiet_vol = sum(hist_vols[:trim_n]) / trim_n
+    avg_pre_vol = sum(hist_vols) / len(hist_vols)
+    if quiet_vol <= 0 or avg_pre_vol <= 0:
+        return (False, 1.0)
+
+    pace = min(3.8, 240.0 / max(20.0, elapsed_mins)) if elapsed_mins < 240.0 else 1.0
+    if amt_now * pace < 0.50:
+        return (False, 1.0)
+
+    eff_vol_today = vol_now * pace
+    vr_quiet_today = eff_vol_today / quiet_vol
+    vr_avg_today = eff_vol_today / avg_pre_vol
+
+    is_today_surge = (
+        chg_pct > 0.3
+        and c_now >= o_now * 0.996
+        and close_pos >= 0.42
+        and vr_quiet_today >= 1.80
+        and vr_avg_today >= 1.45
+    )
+
+    ma5 = sum(b[3] for b in t_bars[-5:]) / min(5, len(t_bars))
+    has_pile_spark = False
+    start_k = max(1, len(t_bars) - 4)
+    for k in range(start_k, len(t_bars)):
+        bk = t_bars[k]
+        bp_c = t_bars[k - 1][3] if t_bars[k - 1][3] > 0 else bk[0]
+        b_chg = ((bk[3] - bp_c) / bp_c) * 100.0 if bp_c > 0 else 0.0
+        b_eff_vol = bk[4] * pace if k == len(t_bars) - 1 else bk[4]
+        if b_chg >= 1.5 and bk[3] >= bk[0] and (b_eff_vol / quiet_vol) >= 2.30:
+            has_pile_spark = True
+            break
+
+    recent3_vols = [t_bars[-3][4], t_bars[-2][4], eff_vol_today] if len(t_bars) >= 3 else [eff_vol_today]
+    mean_3d_vr = (sum(recent3_vols) / len(recent3_vols)) / quiet_vol
+    is_bottom_pile = (
+        has_pile_spark
+        and mean_3d_vr >= 1.85
+        and vr_quiet_today >= 1.40
+        and chg_pct >= -0.8
+        and c_now >= o_now * 0.992
+        and c_now >= ma5 * 0.995
+    )
+
+    if is_today_surge or is_bottom_pile:
+        mult = round(max(vr_quiet_today, mean_3d_vr if is_bottom_pile else vr_quiet_today), 2)
+        return (True, mult)
+    return (False, round(vr_quiet_today, 2))
+
+
 def score_immediate_breakout(
     stock: dict[str, Any],
     gaps: list[dict[str, Any]],
@@ -1552,6 +1661,7 @@ def score_immediate_breakout(
     res_profile: dict[str, Any] | None = None,
     consensus_info: dict[str, Any] | None = None,
     raw_price: float | None = None,
+    elapsed_mins: float = 240.0,
 ) -> dict[str, Any]:
     """
     Compute BOTH:
@@ -1577,6 +1687,7 @@ def score_immediate_breakout(
     avg_amt = sum(prev_amts) / len(prev_amts) if prev_amts else amt_now
     vol_ratio = amt_now / avg_amt if avg_amt > 0 else 1.0
     amt_vs_yest = amt_now / amt_prev if amt_prev > 0 else 1.0
+    is_bottom_vol, bottom_vol_mult = detect_bottom_volume_surge(t_bars, elapsed_mins)
 
     high_20 = max(b[1] for b in t_bars[-20:])
     is_20d_breakout = c_now >= high_20 * 0.985
@@ -1666,7 +1777,7 @@ def score_immediate_breakout(
         + (0.8 if rs_rsi >= 58.0 else 0.0),
     )
 
-    raw_tech_42 = attack_pts + gap_pts + trend_vol_pts + alpha_pts
+    raw_tech_42 = min(42.0, attack_pts + gap_pts + trend_vol_pts + alpha_pts + (2.2 if is_bottom_vol else 0.0))
     tech_score = round(raw_tech_42 * (36.0 / 42.0), 1)
 
     # --- 2. Board / Concept Theme Resonance (0..20 in Top-20; 0..26 in Top-5) ---
@@ -1961,6 +2072,7 @@ def score_immediate_breakout(
             min(
                 99.5,
                 cb_res_pts + cb_tail_pts + cb_chg_pts + cb_struct_pts + cb_vol_pts + cb_cat_pts + cb_fund_pts
+                + (2.2 if is_bottom_vol else 0.0)
                 - trap_penalty - lone_wolf_penalty,
             ),
         ),
@@ -1982,7 +2094,7 @@ def score_immediate_breakout(
         and (ret_5d <= 24.0 and dist_gap <= 24.0)
         and (amt_now >= 0.85 and vol_ratio >= 1.05)
         and ((core_roe is None) or core_roe > 0)
-        and (is_strong_res or has_direct_catalyst or is_yang_fanbao or has_strong_earnings)
+        and (is_strong_res or has_direct_catalyst or is_yang_fanbao or has_strong_earnings or is_bottom_vol)
     )
 
     # Setup classification
@@ -1990,6 +2102,8 @@ def score_immediate_breakout(
         setup_label = "风口共振反包"
     elif is_yang_fanbao and not is_limit_sealed:
         setup_label = "N字反包抢筹"
+    elif is_bottom_vol and not is_limit_sealed and chg_pct >= 1.8:
+        setup_label = "底部放量起爆"
     elif is_strong_res and not is_limit_sealed and chg_pct >= 2.0:
         setup_label = "板块共振买点"
     elif has_direct_catalyst and has_positive_earnings and not is_limit_sealed:
@@ -2005,8 +2119,10 @@ def score_immediate_breakout(
     else:
         setup_label = "缺口多头趋势"
 
-    # Build badges (prioritizing hot concepts & board resonance!)
+    # Build badges (prioritizing bottom volume surge, hot concepts & board resonance!)
     tags: list[str] = []
+    if is_bottom_vol:
+        tags.append(f"🔥底部放量({bottom_vol_mult:.1f}x)")
     if stock_concepts:
         c0 = stock_concepts[0]
         if c0["chg"] >= 0.8 or c0["rank"] <= 50:
@@ -2027,7 +2143,7 @@ def score_immediate_breakout(
         tags.append(f"飙升榜#{sky_it['rank']}")
     elif hot_it and int(hot_it.get("rank") or 999) <= 60:
         tags.append(f"热股榜#{hot_it['rank']}")
-    if vol_ratio >= 1.3 and chg_pct > 0:
+    if vol_ratio >= 1.3 and chg_pct > 0 and not is_bottom_vol:
         tags.append(f"放量{vol_ratio:.1f}倍")
     if is_20d_breakout:
         tags.append("创20日新高")
@@ -2039,6 +2155,8 @@ def score_immediate_breakout(
         tags.append(f"营收+{rev_yoy:.0f}%")
 
     summary_parts: list[str] = []
+    if is_bottom_vol:
+        summary_parts.append(f"量价异动：底部放量（较底部缩量基准放大{bottom_vol_mult:.1f}倍）")
     if res_summary:
         summary_parts.append("板块共振：" + res_summary)
     if cat_keywords:
@@ -2066,6 +2184,8 @@ def score_immediate_breakout(
     cb_bits = [
         f"收盘可买(今日+{chg_pct:.2f}%未封板，{pos_desc})",
     ]
+    if is_bottom_vol:
+        cb_bits.append(f"底部放量({bottom_vol_mult:.1f}x底部基准)")
     if res_summary:
         cb_bits.append(f"板块共振：{res_summary}")
     cb_bits.append(f"成交{amt_now:.1f}亿(量比{vol_ratio:.2f}x)")
@@ -2098,6 +2218,8 @@ def score_immediate_breakout(
         "riskFlags": risk_flags,
         "volRatio": round(vol_ratio, 2),
         "closePos": round(close_pos, 2),
+        "isBottomVol": is_bottom_vol,
+        "bottomVolMult": bottom_vol_mult,
         "eligibleTop20": eligible_top20,
         "eligibleTop5": eligible_top5,
         "isLimitSealed": is_limit_sealed,
@@ -2710,6 +2832,7 @@ def run_once(args: argparse.Namespace, force_refresh_snapshot: bool = False, run
         if c in catalysts["anom"] or c in catalysts["lu"]:
             sec_anom_cnt[s["sectorCode"]] = sec_anom_cnt.get(s["sectorCode"], 0) + 1
 
+    elapsed_mins = _calc_elapsed_trading_minutes(stamp_str, session_mode)
     stocks_payload: list[dict[str, Any]] = []
     for s, gaps in prelim_stocks:
         code = s["thscode"]
@@ -2729,6 +2852,7 @@ def run_once(args: argparse.Namespace, force_refresh_snapshot: bool = False, run
             res_prof,
             consensus_map.get(code),
             raw_closes_map.get(code),
+            elapsed_mins,
         )
         s["concepts"] = res_prof["concepts"]
         s["conceptCnt"] = res_prof["conceptCnt"]
@@ -2749,6 +2873,8 @@ def run_once(args: argparse.Namespace, force_refresh_snapshot: bool = False, run
         s["riskFlags"] = scored["riskFlags"]
         s["volRatio"] = scored["volRatio"]
         s["closePos"] = scored["closePos"]
+        s["isBottomVol"] = scored["isBottomVol"]
+        s["bottomVolMult"] = scored["bottomVolMult"]
         s["tags"] = scored["tags"]
         s["fundamentals"] = scored["fundamentals"]
         s["pickRank"] = None
@@ -2880,6 +3006,8 @@ def run_once(args: argparse.Namespace, force_refresh_snapshot: bool = False, run
         "asOfDate": stamp_str or dates[-1],
         "tradingDate": dates[-1],
         "mode": session_mode,
+        "elapsedMins": round(elapsed_mins, 1),
+        "bottomVolCount": sum(1 for s in stocks_payload if s["inGapBoard"] and s.get("isBottomVol")),
         "schedule": "盘中每30分钟 & 收盘自动更新",
         "latestReportShort": dominant_rep_short,
         "boardCounts": {
