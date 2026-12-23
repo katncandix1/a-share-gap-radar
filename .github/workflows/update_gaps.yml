@@ -62,9 +62,9 @@ jobs:
         run: |
           git config user.name "gap-radar-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add index.html data/daily_payload.json data/watchlist_history.json data/fundamentals_cache.json data/sector_hist_cache.json data/sector_map_cache.json data/board_constituents_cache.json data/board_recent_hist_cache.json data/seed/
+          git add index.html data/daily_payload.json data/watchlist_history.json data/fundamentals_cache.json data/forward_pe_cache.json data/sector_hist_cache.json data/sector_map_cache.json data/board_constituents_cache.json data/board_recent_hist_cache.json data/seed/
           if ! git diff --cached --quiet; then
             git pull --rebase origin main || true
-            git commit -m "chore(data): auto-update gap radar, board resonance & picks ($(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M'))"
+            git commit -m "chore(data): auto-update gap radar, Q3 YoY/QoQ, 27/28 forward PE & picks ($(TZ=Asia/Shanghai date '+%Y-%m-%d %H:%M'))"
             git push origin HEAD:main
           fi

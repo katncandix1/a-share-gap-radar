@@ -1480,7 +1480,7 @@
   },
   "2026-12-22": {
     "date": "2026-12-22",
-    "updatedAt": "2026-12-22 22:56:31",
+    "updatedAt": "2026-12-22 15:00:00",
     "top5": [
       {
         "rank": 1,
@@ -1488,7 +1488,7 @@
         "name": "百迈科",
         "pickDate": "2026-12-22",
         "pickClose": 23.66,
-        "score": 71.2,
+        "score": 70.8,
         "setupLabel": "风口共振反包",
         "tags": [
           "🔥海南自贸区",
@@ -1499,26 +1499,11 @@
       },
       {
         "rank": 2,
-        "thscode": "002320.SZ",
-        "name": "海峡股份",
-        "pickDate": "2026-12-22",
-        "pickClose": 6.14,
-        "score": 59.6,
-        "setupLabel": "板块共振买点",
-        "tags": [
-          "🔥海南自贸区",
-          "🔥政府补贴",
-          "板块#1共振",
-          "放量5.5倍"
-        ]
-      },
-      {
-        "rank": 3,
         "thscode": "300428.SZ",
         "name": "立中集团",
         "pickDate": "2026-12-22",
         "pickClose": 20.45,
-        "score": 57.1,
+        "score": 56.6,
         "setupLabel": "板块共振买点",
         "tags": [
           "🔥一体化压铸",
@@ -1528,12 +1513,12 @@
         ]
       },
       {
-        "rank": 4,
+        "rank": 3,
         "thscode": "000888.SZ",
         "name": "峨眉山Ａ",
         "pickDate": "2026-12-22",
         "pickClose": 17.26,
-        "score": 55.1,
+        "score": 55.9,
         "setupLabel": "强催化主升买点",
         "tags": [
           "🔥啤酒概念",
@@ -1543,12 +1528,27 @@
         ]
       },
       {
+        "rank": 4,
+        "thscode": "002320.SZ",
+        "name": "海峡股份",
+        "pickDate": "2026-12-22",
+        "pickClose": 6.14,
+        "score": 54.1,
+        "setupLabel": "板块共振买点",
+        "tags": [
+          "🔥海南自贸区",
+          "板块#1共振",
+          "放量5.5倍",
+          "均线多头"
+        ]
+      },
+      {
         "rank": 5,
         "thscode": "300973.SZ",
         "name": "立高食品",
         "pickDate": "2026-12-22",
         "pickClose": 26.05,
-        "score": 49.0,
+        "score": 48.9,
         "setupLabel": "板块共振买点",
         "tags": [
           "🔥乳业",
@@ -1564,7 +1564,7 @@
         "name": "圣龙股份",
         "pickDate": "2026-12-22",
         "pickClose": 16.62,
-        "score": 72.3,
+        "score": 71.8,
         "setupLabel": "风口共振首板",
         "tags": [
           "🔥减速器",
@@ -1575,41 +1575,11 @@
       },
       {
         "rank": 2,
-        "thscode": "002320.SZ",
-        "name": "海峡股份",
-        "pickDate": "2026-12-22",
-        "pickClose": 6.14,
-        "score": 70.5,
-        "setupLabel": "板块共振买点",
-        "tags": [
-          "🔥海南自贸区",
-          "🔥政府补贴",
-          "板块#1共振",
-          "放量5.5倍"
-        ]
-      },
-      {
-        "rank": 3,
-        "thscode": "300488.SZ",
-        "name": "恒锋工具",
-        "pickDate": "2026-12-22",
-        "pickClose": 41.7,
-        "score": 67.8,
-        "setupLabel": "板块共振买点",
-        "tags": [
-          "🔥减速器",
-          "🔥人形机器人",
-          "🔥精密刀具",
-          "板块#7共振"
-        ]
-      },
-      {
-        "rank": 4,
         "thscode": "002472.SZ",
         "name": "双环传动",
         "pickDate": "2026-12-22",
         "pickClose": 52.5,
-        "score": 66.2,
+        "score": 66.4,
         "setupLabel": "板块共振买点",
         "tags": [
           "🔥减速器",
@@ -1619,12 +1589,12 @@
         ]
       },
       {
-        "rank": 5,
+        "rank": 3,
         "thscode": "920268.BJ",
         "name": "百迈科",
         "pickDate": "2026-12-22",
         "pickClose": 23.66,
-        "score": 64.6,
+        "score": 63.9,
         "setupLabel": "风口共振反包",
         "tags": [
           "🔥海南自贸区",
@@ -1634,12 +1604,12 @@
         ]
       },
       {
-        "rank": 6,
+        "rank": 4,
         "thscode": "300428.SZ",
         "name": "立中集团",
         "pickDate": "2026-12-22",
         "pickClose": 20.45,
-        "score": 64.1,
+        "score": 63.2,
         "setupLabel": "板块共振买点",
         "tags": [
           "🔥一体化压铸",
@@ -1649,27 +1619,12 @@
         ]
       },
       {
-        "rank": 7,
-        "thscode": "300741.SZ",
-        "name": "华宝股份",
-        "pickDate": "2026-12-22",
-        "pickClose": 24.0,
-        "score": 64.0,
-        "setupLabel": "三维共振突破",
-        "tags": [
-          "🔥人造肉",
-          "🔥新型烟草",
-          "🔥烟用香精",
-          "放量1.4倍"
-        ]
-      },
-      {
-        "rank": 8,
+        "rank": 5,
         "thscode": "000888.SZ",
         "name": "峨眉山Ａ",
         "pickDate": "2026-12-22",
         "pickClose": 17.26,
-        "score": 60.3,
+        "score": 61.7,
         "setupLabel": "强催化主升买点",
         "tags": [
           "🔥啤酒概念",
@@ -1679,12 +1634,42 @@
         ]
       },
       {
-        "rank": 9,
+        "rank": 6,
+        "thscode": "002320.SZ",
+        "name": "海峡股份",
+        "pickDate": "2026-12-22",
+        "pickClose": 6.14,
+        "score": 60.5,
+        "setupLabel": "板块共振买点",
+        "tags": [
+          "🔥海南自贸区",
+          "板块#1共振",
+          "放量5.5倍",
+          "均线多头"
+        ]
+      },
+      {
+        "rank": 7,
+        "thscode": "300488.SZ",
+        "name": "恒锋工具",
+        "pickDate": "2026-12-22",
+        "pickClose": 41.7,
+        "score": 57.2,
+        "setupLabel": "板块共振买点",
+        "tags": [
+          "🔥减速器",
+          "板块#7共振",
+          "放量4.6倍",
+          "均线多头"
+        ]
+      },
+      {
+        "rank": 8,
         "thscode": "300973.SZ",
         "name": "立高食品",
         "pickDate": "2026-12-22",
         "pickClose": 26.05,
-        "score": 50.2,
+        "score": 50.0,
         "setupLabel": "板块共振买点",
         "tags": [
           "🔥乳业",
@@ -1693,12 +1678,12 @@
         ]
       },
       {
-        "rank": 10,
+        "rank": 9,
         "thscode": "603777.SH",
         "name": "来伊份",
         "pickDate": "2026-12-22",
         "pickClose": 14.51,
-        "score": 75.1,
+        "score": 75.6,
         "setupLabel": "风口共振首板",
         "tags": [
           "🔥白酒概念",
@@ -1708,12 +1693,12 @@
         ]
       },
       {
-        "rank": 11,
+        "rank": 10,
         "thscode": "300086.SZ",
         "name": "康芝药业",
         "pickDate": "2026-12-22",
         "pickClose": 5.65,
-        "score": 70.4,
+        "score": 60.6,
         "setupLabel": "板块共振买点",
         "tags": [
           "🔥海南自贸区",
@@ -1723,67 +1708,37 @@
         ]
       },
       {
-        "rank": 12,
-        "thscode": "600933.SH",
-        "name": "爱柯迪",
+        "rank": 11,
+        "thscode": "603809.SH",
+        "name": "豪能股份",
         "pickDate": "2026-12-22",
-        "pickClose": 18.5,
-        "score": 66.3,
+        "pickClose": 10.18,
+        "score": 58.8,
         "setupLabel": "板块共振买点",
         "tags": [
-          "🔥一体化压铸",
-          "🔥人形机器人",
-          "🔥机器人零部件",
-          "板块#5共振"
+          "🔥减速器",
+          "板块#7共振",
+          "放量2.2倍",
+          "均线多头"
+        ]
+      },
+      {
+        "rank": 12,
+        "thscode": "300224.SZ",
+        "name": "正海磁材",
+        "pickDate": "2026-12-22",
+        "pickClose": 15.07,
+        "score": 58.4,
+        "setupLabel": "板块共振买点",
+        "tags": [
+          "🔥稀土永磁",
+          "板块#7共振",
+          "放量1.4倍",
+          "均线多头"
         ]
       },
       {
         "rank": 13,
-        "thscode": "601360.SH",
-        "name": "三六零",
-        "pickDate": "2026-12-22",
-        "pickClose": 9.2,
-        "score": 66.3,
-        "setupLabel": "三维共振突破",
-        "tags": [
-          "🔥AI安全",
-          "🔥网络安全",
-          "龙虎榜净买2.55亿",
-          "飙升榜#29"
-        ]
-      },
-      {
-        "rank": 14,
-        "thscode": "605133.SH",
-        "name": "嵘泰股份",
-        "pickDate": "2026-12-22",
-        "pickClose": 27.94,
-        "score": 63.4,
-        "setupLabel": "板块共振买点",
-        "tags": [
-          "🔥一体化压铸",
-          "🔥人形机器人",
-          "🔥汽车压铸",
-          "板块#5共振"
-        ]
-      },
-      {
-        "rank": 15,
-        "thscode": "688556.SH",
-        "name": "高测股份",
-        "pickDate": "2026-12-22",
-        "pickClose": 8.29,
-        "score": 58.7,
-        "setupLabel": "板块共振买点",
-        "tags": [
-          "🔥减速器",
-          "🔥人形机器人",
-          "🔥复合金属腱绳",
-          "板块#7共振"
-        ]
-      },
-      {
-        "rank": 16,
         "thscode": "603069.SH",
         "name": "海汽集团",
         "pickDate": "2026-12-22",
@@ -1798,63 +1753,107 @@
         ]
       },
       {
-        "rank": 17,
-        "thscode": "300224.SZ",
-        "name": "正海磁材",
+        "rank": 14,
+        "thscode": "600933.SH",
+        "name": "爱柯迪",
         "pickDate": "2026-12-22",
-        "pickClose": 15.07,
-        "score": 56.7,
+        "pickClose": 18.5,
+        "score": 56.1,
         "setupLabel": "板块共振买点",
         "tags": [
-          "🔥稀土永磁",
-          "板块#7共振",
-          "放量1.4倍",
+          "🔥一体化压铸",
+          "板块#5共振",
+          "放量2.2倍",
           "均线多头"
         ]
       },
       {
-        "rank": 18,
-        "thscode": "002086.SZ",
-        "name": "东方海洋",
-        "pickDate": "2026-12-22",
-        "pickClose": 6.29,
-        "score": 56.6,
-        "setupLabel": "N字反包抢筹",
-        "tags": [
-          "🔥CRO概念",
-          "🔥董事会换届",
-          "🔥海洋养殖",
-          "N字放量反包"
-        ]
-      },
-      {
-        "rank": 19,
+        "rank": 15,
         "thscode": "002642.SZ",
         "name": "荣联科技",
         "pickDate": "2026-12-22",
         "pickClose": 12.93,
-        "score": 56.1,
+        "score": 55.9,
         "setupLabel": "风口共振首板",
         "tags": [
           "🔥华为昇腾",
           "🔥存储设备集采",
           "机构净买1801万",
-          "飙升榜#3"
+          "飙升榜#4"
+        ]
+      },
+      {
+        "rank": 16,
+        "thscode": "601360.SH",
+        "name": "三六零",
+        "pickDate": "2026-12-22",
+        "pickClose": 9.2,
+        "score": 55.9,
+        "setupLabel": "三维共振突破",
+        "tags": [
+          "🔥AI安全",
+          "🔥网络安全",
+          "龙虎榜净买2.55亿",
+          "飙升榜#39"
+        ]
+      },
+      {
+        "rank": 17,
+        "thscode": "605133.SH",
+        "name": "嵘泰股份",
+        "pickDate": "2026-12-22",
+        "pickClose": 27.94,
+        "score": 53.9,
+        "setupLabel": "板块共振买点",
+        "tags": [
+          "🔥一体化压铸",
+          "板块#5共振",
+          "放量3.1倍",
+          "均线多头"
+        ]
+      },
+      {
+        "rank": 18,
+        "thscode": "000886.SZ",
+        "name": "海南高速",
+        "pickDate": "2026-12-22",
+        "pickClose": 3.96,
+        "score": 52.2,
+        "setupLabel": "缺口多头趋势",
+        "tags": [
+          "🔥海南自贸区",
+          "板块#1共振",
+          "放量3.0倍",
+          "均线多头"
+        ]
+      },
+      {
+        "rank": 19,
+        "thscode": "000908.SZ",
+        "name": "石药景峰",
+        "pickDate": "2026-12-22",
+        "pickClose": 4.94,
+        "score": 51.9,
+        "setupLabel": "风口共振首板",
+        "tags": [
+          "🔥股份回购",
+          "🔥中药创新药",
+          "飙升榜#35",
+          "创20日新高"
         ]
       },
       {
         "rank": 20,
-        "thscode": "603809.SH",
-        "name": "豪能股份",
+        "thscode": "300741.SZ",
+        "name": "华宝股份",
         "pickDate": "2026-12-22",
-        "pickClose": 10.18,
-        "score": 55.6,
-        "setupLabel": "板块共振买点",
+        "pickClose": 24.0,
+        "score": 51.3,
+        "setupLabel": "缺口多头趋势",
         "tags": [
-          "🔥减速器",
-          "板块#7共振",
-          "放量2.2倍",
-          "均线多头"
+          "🔥人造肉",
+          "放量1.4倍",
+          "净利+139%"
         ]
       }
     ]

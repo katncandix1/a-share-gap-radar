@@ -151,7 +151,7 @@ def api_get(path: str, params: dict[str, Any] | None, api_key: str, min_gap: flo
                         _last_call = max(_last_call, time.monotonic() + 1.2 * (attempt + 1))
                     time.sleep(1.2 * (attempt + 1))
                     continue
-                if code in (1002, 1003, 3001, 3002, 3004):
+                if code in (1002, 1003, 3001, 3002, 3004, 5001, 5002, 5003):
                     return None
                 raise RuntimeError(f"API {path} failed: code={code} msg={body.get('message')}")
         except urllib.error.HTTPError as exc:
@@ -186,11 +186,16 @@ def supplement_today_snapshot_if_needed(
     snap_date = snap_dt.date()
     stamp_str = snap_dt.strftime("%Y-%m-%d %H:%M:%S")
     hm = snap_dt.hour * 100 + snap_dt.minute
-    session_mode = "intraday" if (915 <= hm < 1500) else "live"
+    session_mode = "intraday" if (930 <= hm < 1500) else "live"
 
     con = duckdb.connect(str(db_path))
     max_row = con.execute("SELECT MAX(date) FROM raw_kline_daily").fetchone()
     local_max: date | None = max_row[0] if max_row else None
+
+    # Pre-open call auction (09:00-09:29:59): keep previous completed trading day intact until 09:30 continuous trading opens
+    if local_max is not None and snap_date > local_max and hm < 930:
+        con.close()
+        return f"{local_max.isoformat()} 15:00:00", "live"
 
     need_upsert = False
     if local_max is None or snap_date > local_max:
@@ -215,7 +220,7 @@ def supplement_today_snapshot_if_needed(
     }
     if trading_dates and snap_date not in trading_dates:
         con.close()
-        return str(local_max or snap_date), "live"
+        return (f"{local_max.isoformat()} 15:00:00" if local_max else str(snap_date)), "live"
 
     print(
         f"[Snapshot Sync] Refreshing full-market snapshot for {snap_date} ({stamp_str}, mode={session_mode})...",
@@ -262,9 +267,11 @@ def supplement_today_snapshot_if_needed(
         rebuild_adjustment_factors(con)
         rebuild_views(con)
         print(f"[Snapshot Sync] Upserted {len(all_rows)} active A-shares for {snap_date} and rebuilt QFQ views.", flush=True)
+        con.close()
+        return stamp_str, session_mode
 
     con.close()
-    return stamp_str, session_mode
+    return (f"{local_max.isoformat()} 15:00:00" if local_max else stamp_str), "live"
 
 
 BROAD_CHANNEL_CONCEPTS = {
@@ -739,6 +746,13 @@ def fetch_live_catalysts_and_capital(dates: list[str], api_key: str) -> dict[str
     if not api_key:
         return {"anom": {}, "neg_anom": set(), "sky": {}, "hot": {}, "lu": {}, "lb": set(), "severe_mon": set(), "lhb": {}}
 
+    latest_d = dates[-1]
+    now_sh_d = datetime.now(tz=SH_TZ).strftime("%Y-%m-%d")
+    pool_params: dict[str, Any] = {}
+    if latest_d < now_sh_d:
+        dt_sh = datetime.strptime(latest_d, "%Y-%m-%d").replace(tzinfo=SH_TZ)
+        pool_params["date_ms"] = int(dt_sh.timestamp() * 1000)
+
     anom_pos = api_get(
         "/api/a-share/special-data/anomaly-analysis-list",
         {"tag_codes": "LIMIT_UP,SHARP_RISE,RAPID_RALLY"},
@@ -752,8 +766,10 @@ def fetch_live_catalysts_and_capital(dates: list[str], api_key: str) -> dict[str
     sky_d = api_get("/api/a-share/special-data/skyrocket-list", {"period": "day", "limit": 100}, api_key) or {}
     sky_h = api_get("/api/a-share/special-data/skyrocket-list", {"period": "hour", "limit": 100}, api_key) or {}
     hot_d = api_get("/api/a-share/special-data/hot-stock-list", {"period": "day", "limit": 100}, api_key) or {}
-    lu_map = _fetch_all_limit_up_pool({}, api_key)
-    lb_raw = api_get("/api/a-share/special-data/limit-break-pool", {"page": 1, "size": 200}, api_key) or {}
+    lu_map = _fetch_all_limit_up_pool(pool_params, api_key)
+    lb_params = dict(pool_params)
+    lb_params.update({"page": 1, "size": 200})
+    lb_raw = api_get("/api/a-share/special-data/limit-break-pool", lb_params, api_key) or {}
     mon_raw = api_get("/api/a-share/special-data/abnormal-monitor-list", {"state": "current", "page": 1, "size": 30}, api_key) or {}
 
     anom_map: dict[str, dict[str, Any]] = {}
@@ -900,6 +916,109 @@ def _safe_round(val: Any, ndigits: int = 2) -> float | None:
     return round(f, ndigits) if f is not None else None
 
 
+def _report_cn_label(report: str | None) -> str:
+    if not report or "-" not in report:
+        return "最新季报"
+    y_str, q_str = report.split("-", 1)
+    q_map = {"1": "一季报", "2": "中报", "3": "三季报", "4": "年报"}
+    return f"{y_str[-2:]}{q_map.get(q_str, '季报')}"
+
+
+def _growth_pct(cur: float | None, base: float | None, min_abs_base: float = 1000.0) -> float | None:
+    if cur is None or base is None or abs(base) < min_abs_base:
+        return None
+    return round(((cur - base) / abs(base)) * 100.0, 2)
+
+
+def _fetch_quarterly_yoy_qoq_batch(codes: list[str], api_key: str) -> dict[str, dict[str, Any]]:
+    """
+    Batch-fetches quarterly cumulative income statements (10 stocks/request) from Tonghuashun
+    `/api/a-share/financials/income-statements-batch`, derives exact single-quarter (`单季`) revenue &
+    parent net profit, and computes both cumulative YoY (`三季报同比`), single-quarter YoY (`单季同比`),
+    and single-quarter sequential QoQ (`三季报环比`, e.g. 26Q3单季 vs 26Q2单季).
+    """
+    q_to_num = {"Q1": 1, "Q2": 2, "Q3": 3, "Q4": 4}
+    out: dict[str, dict[str, Any]] = {}
+    if not codes or not api_key:
+        return out
+
+    batches = [codes[i : i + 10] for i in range(0, len(codes), 10)]
+
+    def fetch_batch(batch: list[str]) -> list[dict[str, Any]]:
+        data = api_get(
+            "/api/a-share/financials/income-statements-batch",
+            {"thscodes": ",".join(batch), "period": "quarterly", "limit": 8},
+            api_key,
+            min_gap=0.11,
+        )
+        return (data or {}).get("item") or []
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+        for grp_list in ex.map(fetch_batch, batches):
+            for grp in grp_list:
+                code = grp.get("thscode")
+                stmts = grp.get("item") or grp.get("statements") or []
+                if not code or not stmts:
+                    continue
+
+                ytd_np: dict[tuple[int, int], float] = {}
+                ytd_rev: dict[tuple[int, int], float] = {}
+                for st in stmts:
+                    fy = st.get("fiscal_year")
+                    fp = str(st.get("fiscal_period") or "").upper().strip()
+                    if fy is None or fp not in q_to_num:
+                        continue
+                    key = (int(fy), q_to_num[fp])
+                    np_val = _safe_float(st.get("parent_holder_net_profit"))
+                    if np_val is None:
+                        np_val = _safe_float(st.get("net_profit"))
+                    rev_val = _safe_float(st.get("operating_income"))
+                    if np_val is not None:
+                        ytd_np[key] = np_val
+                    if rev_val is not None:
+                        ytd_rev[key] = rev_val
+
+                all_keys = sorted(set(ytd_np.keys()) | set(ytd_rev.keys()), reverse=True)
+                if not all_keys:
+                    continue
+                ly, lq = all_keys[0]
+
+                def single_val(store: dict[tuple[int, int], float], y: int, q: int) -> float | None:
+                    cur_v = store.get((y, q))
+                    if cur_v is None:
+                        return None
+                    if q == 1:
+                        return cur_v
+                    prev_v = store.get((y, q - 1))
+                    if prev_v is None:
+                        return None
+                    return cur_v - prev_v
+
+                prev_y, prev_q = (ly, lq - 1) if lq >= 2 else (ly - 1, 4)
+
+                s_np_now = single_val(ytd_np, ly, lq)
+                s_np_prev_q = single_val(ytd_np, prev_y, prev_q)
+                s_np_last_y = single_val(ytd_np, ly - 1, lq)
+
+                s_rev_now = single_val(ytd_rev, ly, lq)
+                s_rev_prev_q = single_val(ytd_rev, prev_y, prev_q)
+                s_rev_last_y = single_val(ytd_rev, ly - 1, lq)
+
+                rep_code = f"{ly}-{lq}"
+                out[code] = {
+                    "incReport": rep_code,
+                    "incReportLabel": f"{str(ly)[-2:]}Q{lq}",
+                    "incReportCn": _report_cn_label(rep_code),
+                    "calcProfitYoy": _growth_pct(ytd_np.get((ly, lq)), ytd_np.get((ly - 1, lq))),
+                    "qProfitYoy": _growth_pct(s_np_now, s_np_last_y),
+                    "profitQoq": _growth_pct(s_np_now, s_np_prev_q),
+                    "calcRevYoy": _growth_pct(ytd_rev.get((ly, lq)), ytd_rev.get((ly - 1, lq))),
+                    "qRevYoy": _growth_pct(s_rev_now, s_rev_last_y),
+                    "revQoq": _growth_pct(s_rev_now, s_rev_prev_q),
+                }
+    return out
+
+
 def _parse_indicators_payload(data: dict[str, Any] | None, report: str) -> dict[str, Any] | None:
     if not data or not data.get("abilities"):
         return None
@@ -933,8 +1052,10 @@ def _parse_indicators_payload(data: dict[str, Any] | None, report: str) -> dict[
     y_str, q_str = report.split("-")
     rep_label = f"{y_str[-2:]}Q{q_str}"
     return {
+        "schemaVer": 2,
         "report": report,
         "reportLabel": rep_label,
+        "reportCn": _report_cn_label(report),
         "roe": _safe_round(roe, 2),
         "deductRoe": _safe_round(deduct_roe, 2),
         "profitYoy": _safe_round(profit_yoy, 2),
@@ -965,20 +1086,25 @@ def load_or_fetch_financial_indicators(
         except Exception:
             cache = {}
 
-    to_fetch: list[str] = []
+    need_indicators: list[str] = []
+    need_qoq: list[str] = []
     for c in codes:
         entry = cache.get(c)
-        if (
-            entry
+        fresh_base = (
+            bool(entry)
             and entry.get("report") in periods
             and (now_ts - float(entry.get("ts") or 0)) < ttl_days * 86400
-        ):
-            continue
-        to_fetch.append(c)
+        )
+        if not fresh_base:
+            need_indicators.append(c)
+            need_qoq.append(c)
+        elif int(entry.get("schemaVer") or 1) < 2:
+            need_qoq.append(c)
 
-    if to_fetch and api_key:
+    dirty = False
+    if need_indicators and api_key:
         print(
-            f"[Fundamentals Sync] Fetching Tonghuashun {primary_rep} financial indicators for {len(to_fetch)} newly-entered stocks...",
+            f"[Fundamentals Sync] Fetching Tonghuashun {primary_rep} financial indicators for {len(need_indicators)} stocks...",
             flush=True,
         )
 
@@ -988,21 +1114,174 @@ def load_or_fetch_financial_indicators(
                 parsed = _parse_indicators_payload(raw, rep)
                 if parsed is not None:
                     return code, parsed
-            return code, {"report": primary_rep, "reportLabel": primary_rep, "ts": int(time.time())}
+            return code, {
+                "schemaVer": 2,
+                "report": primary_rep,
+                "reportLabel": f"{primary_rep.split('-')[0][-2:]}Q{primary_rep.split('-')[1]}",
+                "reportCn": _report_cn_label(primary_rep),
+                "ts": int(time.time()),
+            }
 
         done_cnt = 0
         with concurrent.futures.ThreadPoolExecutor(max_workers=6) as ex:
-            futures = {ex.submit(fetch_one_fin, c): c for c in to_fetch}
+            futures = {ex.submit(fetch_one_fin, c): c for c in need_indicators}
             for fut in concurrent.futures.as_completed(futures):
                 c, parsed = fut.result()
                 cache[c] = parsed
+                dirty = True
                 done_cnt += 1
-                if done_cnt % 100 == 0 or done_cnt == len(to_fetch):
-                    cache_file.parent.mkdir(parents=True, exist_ok=True)
-                    cache_file.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
-                    print(f"[Fundamentals Sync] Progress {done_cnt}/{len(to_fetch)} cached.", flush=True)
+                if done_cnt % 100 == 0 or done_cnt == len(need_indicators):
+                    print(f"[Fundamentals Sync] Indicators progress {done_cnt}/{len(need_indicators)}.", flush=True)
+
+    if need_qoq and api_key:
+        print(
+            f"[Fundamentals Sync] Syncing quarterly YoY & single-quarter QoQ (income-statements-batch) for {len(need_qoq)} stocks...",
+            flush=True,
+        )
+        qoq_map = _fetch_quarterly_yoy_qoq_batch(need_qoq, api_key)
+        for c in need_qoq:
+            ent = dict(cache.get(c) or {})
+            qinfo = qoq_map.get(c) or {}
+            rep = ent.get("report") or qinfo.get("incReport") or primary_rep
+            ent["report"] = rep
+            if "-" in rep:
+                ys, qs = rep.split("-", 1)
+                ent["reportLabel"] = f"{ys[-2:]}Q{qs}"
+            ent["reportCn"] = _report_cn_label(rep)
+            if ent.get("profitYoy") is None and qinfo.get("calcProfitYoy") is not None:
+                ent["profitYoy"] = qinfo["calcProfitYoy"]
+            if ent.get("revYoy") is None and qinfo.get("calcRevYoy") is not None:
+                ent["revYoy"] = qinfo["calcRevYoy"]
+            ent["qProfitYoy"] = qinfo.get("qProfitYoy")
+            ent["profitQoq"] = qinfo.get("profitQoq")
+            ent["qRevYoy"] = qinfo.get("qRevYoy")
+            ent["revQoq"] = qinfo.get("revQoq")
+            ent["schemaVer"] = 2
+            ent.setdefault("ts", int(time.time()))
+            cache[c] = ent
+            dirty = True
+
+    if dirty:
+        cache_file.parent.mkdir(parents=True, exist_ok=True)
+        cache_file.write_text(json.dumps(cache, ensure_ascii=False), encoding="utf-8")
 
     return {c: cache.get(c, {}) for c in codes}
+
+
+def load_or_fetch_consensus_eps(
+    cache_file: Path,
+    ttl_hours: float = 12.0,
+) -> dict[str, dict[str, Any]]:
+    """
+    Fetches and caches full-market institutional consensus diluted EPS (2026E, 2027E, 2028E + analyst org count)
+    from Eastmoney's public institutional forecast table `RPT_WEB_RESPREDICT` (~2,765 covered A-shares, 6 pages).
+    Gracefully falls back to existing cache if network is unreachable.
+    """
+    cached_items: dict[str, dict[str, Any]] = {}
+    now_ts = time.time()
+    if cache_file.exists():
+        try:
+            raw = json.loads(cache_file.read_text(encoding="utf-8"))
+            cached_items = raw.get("items") or {}
+            upd_ts = float(raw.get("updated_ts") or 0)
+            if cached_items and len(cached_items) >= 1000 and (now_ts - upd_ts) < ttl_hours * 3600:
+                return cached_items
+        except Exception:
+            cached_items = {}
+
+    def fetch_page(page_num: int) -> tuple[int, list[dict[str, Any]]]:
+        url = (
+            "https://datacenter-web.eastmoney.com/api/data/v1/get"
+            "?reportName=RPT_WEB_RESPREDICT"
+            "&columns=SECUCODE,RATING_ORG_NUM,YEAR1,YEAR_MARK1,EPS1,YEAR2,YEAR_MARK2,EPS2,YEAR3,YEAR_MARK3,EPS3,YEAR4,YEAR_MARK4,EPS4"
+            f"&pageNumber={page_num}&pageSize=500"
+        )
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=18) as resp:
+            body = json.loads(resp.read().decode("utf-8"))
+        res = body.get("result") or {}
+        return int(res.get("pages") or 1), (res.get("data") or [])
+
+    try:
+        total_pages, first_rows = fetch_page(1)
+        all_rows = list(first_rows)
+        if total_pages > 1:
+            rem_pages = list(range(2, min(total_pages, 15) + 1))
+            with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+                for _p, p_rows in ex.map(fetch_page, rem_pages):
+                    all_rows.extend(p_rows)
+
+        fresh_items: dict[str, dict[str, Any]] = {}
+        for row in all_rows:
+            sc = str(row.get("SECUCODE") or "").strip()
+            if not sc:
+                continue
+            by_yr: dict[int, float] = {}
+            for idx in (1, 2, 3, 4):
+                yr = row.get(f"YEAR{idx}")
+                eps = _safe_float(row.get(f"EPS{idx}"))
+                if yr is not None and eps is not None:
+                    try:
+                        by_yr[int(yr)] = round(eps, 4)
+                    except (ValueError, TypeError):
+                        pass
+            fresh_items[sc] = {
+                "orgCnt": int(row.get("RATING_ORG_NUM") or 0),
+                "eps2026": by_yr.get(2026),
+                "eps2027": by_yr.get(2027),
+                "eps2028": by_yr.get(2028),
+            }
+
+        if len(fresh_items) >= 500:
+            cache_file.parent.mkdir(parents=True, exist_ok=True)
+            cache_file.write_text(
+                json.dumps(
+                    {
+                        "updated_ts": int(now_ts),
+                        "updated_at": datetime.now(tz=SH_TZ).strftime("%Y-%m-%d %H:%M:%S"),
+                        "count": len(fresh_items),
+                        "items": fresh_items,
+                    },
+                    ensure_ascii=False,
+                    separators=(",", ":"),
+                ),
+                encoding="utf-8",
+            )
+            print(f"[Forward PE Sync] Cached 2026E/2027E/2028E institutional consensus EPS for {len(fresh_items)} A-shares.", flush=True)
+            return fresh_items
+    except Exception as exc:
+        print(f"[Forward PE Sync Warning] Live consensus fetch failed ({exc}); using cached fallback ({len(cached_items)} stocks).", flush=True)
+
+    return cached_items
+
+
+def query_latest_unadjusted_closes(db_path: Path, codes: list[str]) -> dict[str, float]:
+    """
+    Queries each stock's latest unadjusted market price from `raw_kline_daily` so 2027E/2028E Forward PE
+    (`unadjusted_price / diluted_consensus_EPS`) dynamically updates with every 30-min & closing price snapshot.
+    """
+    if not codes or not db_path.exists():
+        return {}
+    import duckdb
+
+    con = duckdb.connect(str(db_path), read_only=True)
+    placeholders = ",".join(f"'{c}'" for c in sorted(set(codes)))
+    rows = con.execute(
+        f"""
+        SELECT thscode, arg_max(close, date) AS latest_raw_close
+        FROM raw_kline_daily
+        WHERE thscode IN ({placeholders}) AND close > 0 AND volume > 0
+        GROUP BY thscode
+        """
+    ).fetchall()
+    con.close()
+    return {str(c): float(px) for c, px in rows if px and float(px) > 0}
+
+
+def _calc_forward_pe(raw_price: float | None, eps: float | None) -> float | None:
+    if raw_price is None or raw_price <= 0 or eps is None or abs(eps) < 1e-4:
+        return None
+    return round(raw_price / eps, 1)
 
 
 def calc_sma_last(vals: list[float], period: int) -> float | None:
@@ -1266,6 +1545,8 @@ def score_immediate_breakout(
     fin_info: dict[str, Any],
     catalysts: dict[str, Any],
     res_profile: dict[str, Any] | None = None,
+    consensus_info: dict[str, Any] | None = None,
+    raw_price: float | None = None,
 ) -> dict[str, Any]:
     """
     Compute BOTH:
@@ -1471,16 +1752,30 @@ def score_immediate_breakout(
 
     catalyst_score = round(max(0.0, min(24.0, (cat_pts + lhb_pts + heat_pts) * (24.0 / 28.5))), 1)
 
-    # --- 4. Fundamental Earnings & Valuation Resonance (0..20) ---
+    # --- 4. Fundamental Earnings & Forward PE Valuation Resonance (0..20) ---
     pe_ttm = val_info.get("pe_ttm")
     pb_mrq = val_info.get("pb_mrq")
     roe = fin_info.get("roe")
     deduct_roe = fin_info.get("deductRoe")
     core_roe = deduct_roe if deduct_roe is not None else roe
     profit_yoy = fin_info.get("profitYoy")
+    profit_qoq = fin_info.get("profitQoq")
+    q_profit_yoy = fin_info.get("qProfitYoy")
     rev_yoy = fin_info.get("revYoy")
+    rev_qoq = fin_info.get("revQoq")
+    q_rev_yoy = fin_info.get("qRevYoy")
     gross_margin = fin_info.get("grossMargin")
     debt_ratio = fin_info.get("debtRatio")
+
+    cons = consensus_info or {}
+    unadj_px = raw_price if (raw_price is not None and raw_price > 0) else c_now
+    eps_2026 = _safe_float(cons.get("eps2026"))
+    eps_2027 = _safe_float(cons.get("eps2027"))
+    eps_2028 = _safe_float(cons.get("eps2028"))
+    org_cnt = int(cons.get("orgCnt") or 0)
+    pe_2026 = _calc_forward_pe(unadj_px, eps_2026)
+    pe_2027 = _calc_forward_pe(unadj_px, eps_2027)
+    pe_2028 = _calc_forward_pe(unadj_px, eps_2028)
 
     f_pts = 0.0
     if core_roe is not None:
@@ -1503,6 +1798,12 @@ def score_immediate_breakout(
         elif profit_yoy < -35.0:
             f_pts -= 3.5
 
+    if profit_qoq is not None:
+        if profit_qoq >= 25.0:
+            f_pts += 2.2
+        elif profit_qoq >= 5.0:
+            f_pts += 1.2
+
     if rev_yoy is not None:
         if rev_yoy >= 25.0:
             f_pts += 4.8
@@ -1513,14 +1814,15 @@ def score_immediate_breakout(
         elif rev_yoy < -20.0:
             f_pts -= 2.0
 
-    if pe_ttm is not None and 0 < pe_ttm <= 35.0:
-        f_pts += 4.7
-    elif pe_ttm is not None and 35.0 < pe_ttm <= 68.0:
+    best_val_pe = pe_2027 if (pe_2027 is not None and pe_2027 > 0) else pe_ttm
+    if best_val_pe is not None and 0 < best_val_pe <= 30.0:
+        f_pts += 4.8
+    elif best_val_pe is not None and 30.0 < best_val_pe <= 65.0:
         f_pts += 3.8
-    elif pe_ttm is not None and 68.0 < pe_ttm <= 130.0:
+    elif best_val_pe is not None and 65.0 < best_val_pe <= 130.0:
         f_pts += 2.0
 
-    fund_score = round(max(0.0, min(20.0, f_pts * (20.0 / 25.0))), 1)
+    fund_score = round(max(0.0, min(20.0, f_pts * (20.0 / 26.5))), 1)
 
     # --- 5. Risk Traps & Multi-Factor Resonance ---
     risk_flags: list[str] = []
@@ -1772,6 +2074,9 @@ def score_immediate_breakout(
         cb_bits.append(f"季报净利+{profit_yoy:.1f}%业绩共振")
     close_buy_reason = " · ".join(cb_bits)
 
+    rep_label = fin_info.get("reportLabel") or "26Q3"
+    rep_cn = fin_info.get("reportCn") or _report_cn_label(fin_info.get("report"))
+
     return {
         "techScore": tech_score,
         "resonancePts": resonance_pts,
@@ -1793,14 +2098,25 @@ def score_immediate_breakout(
         "isLimitSealed": is_limit_sealed,
         "tags": tags[:6],
         "fundamentals": {
-            "report": fin_info.get("reportLabel") or "最新季报",
+            "report": rep_label,
+            "reportCn": rep_cn,
             "peTtm": pe_ttm,
+            "pe2026": pe_2026,
+            "pe2027": pe_2027,
+            "pe2028": pe_2028,
+            "eps2027": _safe_round(eps_2027, 3),
+            "eps2028": _safe_round(eps_2028, 3),
+            "orgCnt": org_cnt,
             "pbMrq": pb_mrq,
             "psTtm": val_info.get("ps_ttm"),
             "roe": roe,
             "deductRoe": deduct_roe,
             "profitYoy": profit_yoy,
+            "profitQoq": profit_qoq,
+            "qProfitYoy": q_profit_yoy,
             "revYoy": rev_yoy,
+            "revQoq": rev_qoq,
+            "qRevYoy": q_rev_yoy,
             "grossMargin": gross_margin,
             "debtRatio": debt_ratio,
         },
@@ -2350,6 +2666,8 @@ def run_once(args: argparse.Namespace, force_refresh_snapshot: bool = False, run
     active_gap_codes_set = {s["thscode"] for s, _ in prelim_stocks if s["inGapBoard"]}
     ref_date = datetime.strptime(dates[-1], "%Y-%m-%d").date()
     fin_map = load_or_fetch_financial_indicators(clean_codes, ref_date, fin_cache_file, api_key) if clean_codes else {}
+    consensus_map = load_or_fetch_consensus_eps(db_path.parent / "forward_pe_cache.json")
+    raw_closes_map = query_latest_unadjusted_closes(db_path, clean_codes)
     catalysts = fetch_live_catalysts_and_capital(dates, api_key)
 
     # Full-market active stock returns & limit-up set -> exact strength, rank, limit-up count & breadth across all 710 boards!
@@ -2404,6 +2722,8 @@ def run_once(args: argparse.Namespace, force_refresh_snapshot: bool = False, run
             fin_map.get(code) or {},
             catalysts,
             res_prof,
+            consensus_map.get(code),
+            raw_closes_map.get(code),
         )
         s["concepts"] = res_prof["concepts"]
         s["conceptCnt"] = res_prof["conceptCnt"]
@@ -2542,11 +2862,21 @@ def run_once(args: argparse.Namespace, force_refresh_snapshot: bool = False, run
     )
 
     active_gap_count = sum(1 for s in stocks_payload if s["inGapBoard"])
+    rep_counts: dict[str, int] = {}
+    for s in stocks_payload:
+        rc = str((s.get("fundamentals") or {}).get("reportCn") or "")
+        for tag in ("三季报", "中报", "一季报", "年报"):
+            if tag in rc:
+                rep_counts[tag] = rep_counts.get(tag, 0) + 1
+                break
+    dominant_rep_short = max(rep_counts.items(), key=lambda kv: kv[1])[0] if rep_counts else "三季报"
+
     payload = {
         "asOfDate": stamp_str or dates[-1],
         "tradingDate": dates[-1],
         "mode": session_mode,
         "schedule": "盘中每30分钟 & 收盘自动更新",
+        "latestReportShort": dominant_rep_short,
         "boardCounts": {
             "industry": len(board_maps["sector_names"]),
             "subIndustry": len(board_maps["sub_sector_names"]),
