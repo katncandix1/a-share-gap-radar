@@ -151,7 +151,12 @@ def api_get(path: str, params: dict[str, Any] | None, api_key: str, min_gap: flo
                         _last_call = max(_last_call, time.monotonic() + 1.2 * (attempt + 1))
                     time.sleep(1.2 * (attempt + 1))
                     continue
-                if code in (1002, 1003, 3001, 3002, 3004, 5001, 5002, 5003):
+                if code in (5002, 5004) and attempt < 4:
+                    with _rate_lock:
+                        _last_call = max(_last_call, time.monotonic() + 1.3 * (attempt + 1))
+                    time.sleep(1.3 * (attempt + 1))
+                    continue
+                if code in (1002, 1003, 3001, 3002, 3004, 5001, 5002, 5003, 5004):
                     return None
                 raise RuntimeError(f"API {path} failed: code={code} msg={body.get('message')}")
         except urllib.error.HTTPError as exc:
@@ -2911,32 +2916,129 @@ def run_once(args: argparse.Namespace, force_refresh_snapshot: bool = False, run
         f"Top-5 Close-Buy={top5_codes} | Daily Top-20 #1={top20_codes[0] if top20_codes else 'N/A'}",
         flush=True,
     )
+    if getattr(args, "git_push", False):
+        git_commit_and_push_snapshot(Path(__file__).resolve().parent, payload["asOfDate"])
+
     return payload
 
 
-def run_daemon_scheduler(args: argparse.Namespace) -> None:
-    intraday_slots = [(9, 35), (10, 0), (10, 30), (11, 0), (11, 32), (13, 5), (13, 30), (14, 0), (14, 30), (15, 5), (15, 35)]
-    parquet_slot = (17, 45)
-    fired: set[str] = set()
+def git_commit_and_push_snapshot(repo_dir: Path, stamp_str: str) -> None:
+    """
+    Atomically commits and pushes updated HTML + JSON snapshot files to `origin/main` so GitHub Pages
+    stays synchronized across mobile & desktop on every 30-minute intraday & post-close update.
+    """
+    rel_paths = [
+        "index.html",
+        "data/daily_payload.json",
+        "data/watchlist_history.json",
+        "data/fundamentals_cache.json",
+        "data/forward_pe_cache.json",
+        "data/sector_hist_cache.json",
+        "data/sector_map_cache.json",
+        "data/board_constituents_cache.json",
+        "data/board_recent_hist_cache.json",
+        "data/seed",
+    ]
+    existing = [p for p in rel_paths if (repo_dir / p).exists()]
+    if not existing:
+        return
 
-    print("[Scheduler] Started 30-min intraday & post-close auto-update daemon (Asia/Shanghai).", flush=True)
+    try:
+        subprocess.run(["git", "add", *existing], cwd=str(repo_dir), check=True)
+        diff_res = subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=str(repo_dir))
+        if diff_res.returncode == 0:
+            return
+
+        msg = f"chore(data): 30m mobile/desktop sync ({stamp_str})"
+        subprocess.run(["git", "commit", "-m", msg], cwd=str(repo_dir), check=True)
+        push_res = subprocess.run(["git", "push", "origin", "HEAD:main"], cwd=str(repo_dir))
+        if push_res.returncode == 0:
+            print(f"[Git Sync] Pushed 30-min mobile/desktop snapshot ({stamp_str}) to GitHub Pages.", flush=True)
+            return
+
+        # Remote advanced concurrently (e.g., GitHub Actions pushed moments ago): re-apply fresh data files cleanly atop origin/main
+        saved_files: dict[Path, bytes] = {}
+        for rp in existing:
+            full_p = repo_dir / rp
+            if full_p.is_file():
+                saved_files[full_p] = full_p.read_bytes()
+            elif full_p.is_dir():
+                for child in full_p.rglob("*"):
+                    if child.is_file():
+                        saved_files[child] = child.read_bytes()
+
+        subprocess.run(["git", "fetch", "origin", "main"], cwd=str(repo_dir), check=True)
+        subprocess.run(["git", "reset", "--hard", "origin/main"], cwd=str(repo_dir), check=True)
+        for fp, raw_b in saved_files.items():
+            fp.parent.mkdir(parents=True, exist_ok=True)
+            fp.write_bytes(raw_b)
+
+        subprocess.run(["git", "add", *existing], cwd=str(repo_dir), check=True)
+        if subprocess.run(["git", "diff", "--cached", "--quiet"], cwd=str(repo_dir)).returncode != 0:
+            subprocess.run(["git", "commit", "-m", msg], cwd=str(repo_dir), check=True)
+            subprocess.run(["git", "push", "origin", "HEAD:main"], cwd=str(repo_dir), check=True)
+            print(f"[Git Sync] Re-aligned atop origin/main and pushed ({stamp_str}).", flush=True)
+    except Exception as exc:
+        print(f"[Git Sync Warning] Push skipped/failed ({exc}).", flush=True)
+
+
+def _read_disk_as_of(out_json_path: Path) -> str:
+    if not out_json_path.exists():
+        return ""
+    try:
+        d = json.loads(out_json_path.read_text(encoding="utf-8"))
+        return str(d.get("asOfDate") or "")
+    except Exception:
+        return ""
+
+
+def run_daemon_scheduler(args: argparse.Namespace) -> None:
+    # Every 30-min trading slot (Asia/Shanghai) mapped to minimum expected market snapshot timestamp
+    intraday_slots = [
+        ((9, 32), "09:30:00"),
+        ((10, 2), "10:00:00"),
+        ((10, 32), "10:30:00"),
+        ((11, 2), "11:00:00"),
+        ((11, 32), "11:30:00"),
+        ((13, 2), "13:00:00"),
+        ((13, 32), "13:30:00"),
+        ((14, 2), "14:00:00"),
+        ((14, 32), "14:30:00"),
+        ((15, 3), "15:00:00"),
+        ((15, 33), "15:00:00"),
+    ]
+    parquet_slot = (17, 42)
+    fired: set[str] = set()
+    out_json_p = Path(args.out_json)
+
+    print(
+        f"[Scheduler] Started 30-min intraday & post-close auto-update daemon (Asia/Shanghai, git_push={args.git_push}).",
+        flush=True,
+    )
     while True:
         now_sh = datetime.now(tz=SH_TZ)
-        if now_sh.weekday() < 5:
+        if now_sh.weekday() < 5 and 9 <= now_sh.hour <= 18:
             d_key = now_sh.strftime("%Y-%m-%d")
             cur_hm = (now_sh.hour, now_sh.minute)
 
-            for h, m in intraday_slots:
-                slot_id = f"{d_key}-{h:02d}:{m:02d}"
-                if slot_id not in fired and cur_hm == (h, m):
-                    fired.add(slot_id)
-                    try:
-                        run_once(args, force_refresh_snapshot=True, run_auto_sync=False)
-                    except Exception as exc:
-                        print(f"[Scheduler Error @ {slot_id}] {exc}", flush=True)
+            due_slots = [((h, m), req_t) for ((h, m), req_t) in intraday_slots if cur_hm >= (h, m)]
+            if due_slots:
+                (lh, lm), req_t = due_slots[-1]
+                latest_slot_id = f"{d_key}-{lh:02d}:{lm:02d}"
+                if latest_slot_id not in fired:
+                    for (eh, em), _ in due_slots:
+                        fired.add(f"{d_key}-{eh:02d}:{em:02d}")
+                    disk_as_of = _read_disk_as_of(out_json_p)
+                    min_expected_stamp = f"{d_key} {req_t}"
+                    # Always fire on 15:33 post-close refinement or whenever disk snapshot is older than latest 30-min bar
+                    if (lh, lm) == (15, 33) or disk_as_of < min_expected_stamp:
+                        try:
+                            run_once(args, force_refresh_snapshot=True, run_auto_sync=False)
+                        except Exception as exc:
+                            print(f"[Scheduler Error @ {latest_slot_id}] {exc}", flush=True)
 
-            pq_id = f"{d_key}-17:45-parquet"
-            if pq_id not in fired and cur_hm == parquet_slot:
+            pq_id = f"{d_key}-17:42-parquet"
+            if pq_id not in fired and cur_hm >= parquet_slot:
                 fired.add(pq_id)
                 try:
                     setattr(args, "export_seed", True)
@@ -2947,7 +3049,7 @@ def run_daemon_scheduler(args: argparse.Namespace) -> None:
         if len(fired) > 200:
             today_prefix = datetime.now(tz=SH_TZ).strftime("%Y-%m-%d")
             fired = {x for x in fired if x.startswith(today_prefix)}
-        time.sleep(20)
+        time.sleep(15)
 
 
 def main() -> None:
@@ -2959,6 +3061,7 @@ def main() -> None:
     parser.add_argument("--auto-sync", action="store_true", help="Run `marketdb auto-sync` before querying")
     parser.add_argument("--refresh-snapshot", action="store_true", help="Force refresh today's live/closing market snapshot")
     parser.add_argument("--export-seed", action="store_true", help="Export rolling 165-day compact Parquet seed after sync")
+    parser.add_argument("--git-push", action="store_true", help="Commit & push updated HTML/JSON snapshot to origin/main")
     parser.add_argument("--daemon", action="store_true", help="Run continuous 30-min intraday + post-close scheduler")
     args = parser.parse_args()
 

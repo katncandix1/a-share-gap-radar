@@ -1857,5 +1857,366 @@
         ]
       }
     ]
+  },
+  "2026-12-23": {
+    "date": "2026-12-23",
+    "updatedAt": "2026-12-23 11:54:14",
+    "top5": [
+      {
+        "rank": 1,
+        "thscode": "301421.SZ",
+        "name": "波长光电",
+        "pickDate": "2026-12-23",
+        "pickClose": 93.18,
+        "score": 61.7,
+        "setupLabel": "板块共振买点",
+        "tags": [
+          "🔥光刻机",
+          "🔥PCB微加工",
+          "板块#1共振",
+          "飙升榜#23"
+        ]
+      },
+      {
+        "rank": 2,
+        "thscode": "001325.SZ",
+        "name": "元创股份",
+        "pickDate": "2026-12-23",
+        "pickClose": 41.0,
+        "score": 51.1,
+        "setupLabel": "强催化主升买点",
+        "tags": [
+          "🔥橡胶履带",
+          "🔥农业机械",
+          "机构净买1481万",
+          "放量4.3倍"
+        ]
+      },
+      {
+        "rank": 3,
+        "thscode": "600256.SH",
+        "name": "广汇能源",
+        "pickDate": "2026-12-23",
+        "pickClose": 8.37,
+        "score": 42.6,
+        "setupLabel": "业绩共振起爆",
+        "tags": [
+          "创20日新高",
+          "净利+174%"
+        ]
+      },
+      {
+        "rank": 4,
+        "thscode": "000888.SZ",
+        "name": "峨眉山Ａ",
+        "pickDate": "2026-12-23",
+        "pickClose": 17.79,
+        "score": 41.0,
+        "setupLabel": "强催化主升买点",
+        "tags": [
+          "🔥啤酒概念",
+          "🔥综艺",
+          "🔥冰雪旅游",
+          "机构净买6969万"
+        ]
+      },
+      {
+        "rank": 5,
+        "thscode": "600895.SH",
+        "name": "张江高科",
+        "pickDate": "2026-12-23",
+        "pickClose": 29.78,
+        "score": 38.6,
+        "setupLabel": "板块共振买点",
+        "tags": [
+          "🔥光刻机",
+          "板块#1共振",
+          "飙升榜#18"
+        ]
+      }
+    ],
+    "top20": [
+      {
+        "rank": 1,
+        "thscode": "002918.SZ",
+        "name": "蒙娜丽莎",
+        "pickDate": "2026-12-23",
+        "pickClose": 10.03,
+        "score": 75.9,
+        "setupLabel": "风口共振首板",
+        "tags": [
+          "🔥建筑陶瓷",
+          "🔥珠海晶瓷",
+          "飙升榜#12",
+          "放量3.6倍"
+        ]
+      },
+      {
+        "rank": 2,
+        "thscode": "301421.SZ",
+        "name": "波长光电",
+        "pickDate": "2026-12-23",
+        "pickClose": 93.18,
+        "score": 68.7,
+        "setupLabel": "板块共振买点",
+        "tags": [
+          "🔥光刻机",
+          "🔥PCB微加工",
+          "板块#1共振",
+          "飙升榜#23"
+        ]
+      },
+      {
+        "rank": 3,
+        "thscode": "603395.SH",
+        "name": "红四方",
+        "pickDate": "2026-12-23",
+        "pickClose": 22.8,
+        "score": 61.2,
+        "setupLabel": "风口共振首板",
+        "tags": [
+          "🔥复合肥",
+          "🔥新疆项目",
+          "龙虎榜净买3358万",
+          "飙升榜#25"
+        ]
+      },
+      {
+        "rank": 4,
+        "thscode": "600895.SH",
+        "name": "张江高科",
+        "pickDate": "2026-12-23",
+        "pickClose": 29.78,
+        "score": 54.5,
+        "setupLabel": "板块共振买点",
+        "tags": [
+          "🔥光刻机",
+          "板块#1共振",
+          "飙升榜#18"
+        ]
+      },
+      {
+        "rank": 5,
+        "thscode": "001325.SZ",
+        "name": "元创股份",
+        "pickDate": "2026-12-23",
+        "pickClose": 41.0,
+        "score": 49.7,
+        "setupLabel": "强催化主升买点",
+        "tags": [
+          "🔥橡胶履带",
+          "🔥农业机械",
+          "机构净买1481万",
+          "放量4.3倍"
+        ]
+      },
+      {
+        "rank": 6,
+        "thscode": "002338.SZ",
+        "name": "奥普光电",
+        "pickDate": "2026-12-23",
+        "pickClose": 49.18,
+        "score": 62.5,
+        "setupLabel": "风口共振首板",
+        "tags": [
+          "🔥光栅传感器",
+          "🔥长春光机所背景",
+          "飙升榜#24",
+          "放量1.5倍"
+        ]
+      },
+      {
+        "rank": 7,
+        "thscode": "002432.SZ",
+        "name": "九安医疗",
+        "pickDate": "2026-12-23",
+        "pickClose": 70.11,
+        "score": 60.8,
+        "setupLabel": "三维共振突破",
+        "tags": [
+          "🔥大模型投资",
+          "🔥DeepSeek拟IPO",
+          "龙虎榜净买4.60亿",
+          "飙升榜#41"
+        ]
+      },
+      {
+        "rank": 8,
+        "thscode": "002086.SZ",
+        "name": "东方海洋",
+        "pickDate": "2026-12-23",
+        "pickClose": 6.92,
+        "score": 56.9,
+        "setupLabel": "风口共振首板",
+        "tags": [
+          "🔥预制菜",
+          "🔥海洋养殖",
+          "🔥大健康",
+          "机构净买6327万"
+        ]
+      },
+      {
+        "rank": 9,
+        "thscode": "002197.SZ",
+        "name": "证通电子",
+        "pickDate": "2026-12-23",
+        "pickClose": 9.72,
+        "score": 56.8,
+        "setupLabel": "风口共振首板",
+        "tags": [
+          "🔥移动支付",
+          "🔥IDC及云计算",
+          "🔥算力租赁",
+          "飙升榜#7"
+        ]
+      },
+      {
+        "rank": 10,
+        "thscode": "600256.SH",
+        "name": "广汇能源",
+        "pickDate": "2026-12-23",
+        "pickClose": 8.37,
+        "score": 51.0,
+        "setupLabel": "业绩共振起爆",
+        "tags": [
+          "创20日新高",
+          "净利+174%"
+        ]
+      },
+      {
+        "rank": 11,
+        "thscode": "000888.SZ",
+        "name": "峨眉山Ａ",
+        "pickDate": "2026-12-23",
+        "pickClose": 17.79,
+        "score": 50.9,
+        "setupLabel": "强催化主升买点",
+        "tags": [
+          "🔥啤酒概念",
+          "🔥综艺",
+          "🔥冰雪旅游",
+          "机构净买6969万"
+        ]
+      },
+      {
+        "rank": 12,
+        "thscode": "603071.SH",
+        "name": "物产环能",
+        "pickDate": "2026-12-23",
+        "pickClose": 13.33,
+        "score": 48.9,
+        "setupLabel": "缺口多头趋势",
+        "tags": [
+          "🔥高股息精选",
+          "放量3.8倍",
+          "均线多头"
+        ]
+      },
+      {
+        "rank": 13,
+        "thscode": "002101.SZ",
+        "name": "广东鸿图",
+        "pickDate": "2026-12-23",
+        "pickClose": 8.81,
+        "score": 47.6,
+        "setupLabel": "风口共振首板",
+        "tags": [
+          "🔥机器人关节模组壳体",
+          "🔥低空经济",
+          "飙升榜#28",
+          "放量6.5倍"
+        ]
+      },
+      {
+        "rank": 14,
+        "thscode": "603809.SH",
+        "name": "豪能股份",
+        "pickDate": "2026-12-23",
+        "pickClose": 10.63,
+        "score": 45.2,
+        "setupLabel": "三维共振突破",
+        "tags": [
+          "放量2.1倍",
+          "均线多头"
+        ]
+      },
+      {
+        "rank": 15,
+        "thscode": "002222.SZ",
+        "name": "福晶科技",
+        "pickDate": "2026-12-23",
+        "pickClose": 56.48,
+        "score": 42.9,
+        "setupLabel": "业绩共振起爆",
+        "tags": [
+          "🔥福建自贸区",
+          "净利+49%"
+        ]
+      },
+      {
+        "rank": 16,
+        "thscode": "002128.SZ",
+        "name": "电投能源",
+        "pickDate": "2026-12-23",
+        "pickClose": 26.9,
+        "score": 42.7,
+        "setupLabel": "业绩共振起爆",
+        "tags": [
+          "🔥高股息精选",
+          "净利+44%"
+        ]
+      },
+      {
+        "rank": 17,
+        "thscode": "002396.SZ",
+        "name": "星网锐捷",
+        "pickDate": "2026-12-23",
+        "pickClose": 25.61,
+        "score": 41.5,
+        "setupLabel": "缺口多头趋势",
+        "tags": [
+          "🔥移动支付",
+          "均线多头",
+          "净利+85%"
+        ]
+      },
+      {
+        "rank": 18,
+        "thscode": "600499.SH",
+        "name": "科达制造",
+        "pickDate": "2026-12-23",
+        "pickClose": 13.32,
+        "score": 41.4,
+        "setupLabel": "业绩共振起爆",
+        "tags": [
+          "净利+66%"
+        ]
+      },
+      {
+        "rank": 19,
+        "thscode": "600938.SH",
+        "name": "中国海油",
+        "pickDate": "2026-12-23",
+        "pickClose": 30.68,
+        "score": 40.9,
+        "setupLabel": "缺口多头趋势",
+        "tags": [
+          "🔥高股息精选"
+        ]
+      },
+      {
+        "rank": 20,
+        "thscode": "002345.SZ",
+        "name": "潮宏基",
+        "pickDate": "2026-12-23",
+        "pickClose": 9.34,
+        "score": 39.7,
+        "setupLabel": "业绩共振起爆",
+        "tags": [
+          "🔥高股息精选",
+          "净利+69%"
+        ]
+      }
+    ]
   }
 }
